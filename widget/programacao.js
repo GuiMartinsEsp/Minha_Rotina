@@ -1,0 +1,143 @@
+// Widget "Programação": linha do tempo do dia, a partir do que está acontecendo agora.
+// Lê o dados.json do seu repositório privado. Na primeira vez, rode o script dentro do Scriptable para colar sua chave do GitHub.
+
+const OWNER = "GuiMartinsEsp";
+const REPO = "Minha_Rotina_data";
+const APP_URL = "https://guimartinsesp.github.io/Minha_Rotina/";
+const KEY = "minha-rotina-token";
+
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+const today = ymd(new Date());
+const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+const at = m => { const d = new Date(); d.setHours(0, m, 0, 0); return d; };
+const fdur = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)}h${pad(m % 60)}` : `${m / 60}h`;
+
+async function token() {
+  if (Keychain.contains(KEY)) return Keychain.get(KEY);
+  if (!config.runsInApp) return null;
+  const a = new Alert();
+  a.title = "Chave do GitHub";
+  a.message = "Cole a mesma chave que você usa no app Minha rotina. Ela fica guardada só neste iPhone.";
+  a.addSecureTextField("github_pat_…");
+  a.addAction("Salvar");
+  a.addCancelAction("Cancelar");
+  if ((await a.present()) === -1) return null;
+  const t = a.textFieldValue(0).trim();
+  if (t) Keychain.set(KEY, t);
+  return t || null;
+}
+const fm = FileManager.local();
+const cachePath = fm.joinPath(fm.documentsDirectory(), "minha-rotina-cache.json");
+async function loadData() {
+  const t = await token();
+  if (!t) return { error: "Abra o Scriptable e rode o script para colar a chave." };
+  try {
+    const r = new Request(`https://api.github.com/repos/${OWNER}/${REPO}/contents/dados.json`);
+    r.headers = { Authorization: "Bearer " + t, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" };
+    const data = await r.loadJSON();
+    if (r.response.statusCode === 401 || r.response.statusCode === 404) {
+      if (config.runsInApp) Keychain.remove(KEY);
+      return { error: "A chave não abriu o repositório. Rode o script de novo." };
+    }
+    if (!data || !Array.isArray(data.tasks)) throw new Error("formato");
+    fm.writeString(cachePath, JSON.stringify(data));
+    return { data };
+  } catch (e) {
+    if (fm.fileExists(cachePath)) return { data: JSON.parse(fm.readString(cachePath)), stale: true };
+    return { error: "Sem conexão com o GitHub." };
+  }
+}
+function txt(stack, s, size, color, weight = "medium", lines = 1) {
+  const t = stack.addText(s);
+  t.font = { bold: Font.boldRoundedSystemFont, semibold: Font.semiboldRoundedSystemFont, medium: Font.mediumRoundedSystemFont, regular: Font.regularRoundedSystemFont }[weight](size);
+  t.textColor = color;
+  t.lineLimit = lines;
+  return t;
+}
+
+const C = {
+  bg: Color.dynamic(new Color("#ffffff"), new Color("#141a11")),
+  ink: Color.dynamic(new Color("#1b2414"), new Color("#ffffff")),
+  mut: Color.dynamic(new Color("#7a8670"), new Color("#9aa88f")),
+  line: Color.dynamic(new Color("#e3e8dc"), new Color("#2d3a25")),
+  soft: Color.dynamic(new Color("#eef2e8"), new Color("#222b1d")),
+};
+const SYM = { check: "checkmark", nosmoke: "nosign", noalc: "wineglass", zen: "leaf", bell: "bell.fill", study: "graduationcap.fill", book: "book.fill", laptop: "laptopcomputer", people: "person.2.fill", chat: "bubble.left.fill", phone: "phone.fill", cart: "cart.fill", home: "house.fill", leaf: "leaf.fill", car: "car.fill", weight: "dumbbell.fill", run: "figure.run", walk: "figure.walk", coffee: "cup.and.saucer.fill", cake: "birthday.cake.fill", gift: "gift.fill", heart: "heart.fill", money: "dollarsign", music: "music.note", box: "shippingbox.fill", star: "star.fill", sun: "sun.max.fill", moon: "moon.fill" };
+const R = 30, LEFT = 30;
+
+function icon(stack, name, color, live) {
+  const c = stack.addStack();
+  c.size = new Size(R, R); c.cornerRadius = R / 2; c.centerAlignContent();
+  c.backgroundColor = live ? color : C.soft;
+  const sym = SFSymbol.named(SYM[name] || "circle.fill") || SFSymbol.named("circle.fill");
+  const i = c.addImage(sym.image);
+  i.imageSize = new Size(14, 14); i.tintColor = live ? Color.white() : color;
+}
+function connector(w, h) {
+  const s = w.addStack(); s.layoutHorizontally();
+  s.addSpacer((LEFT - 2) / 2);
+  const l = s.addStack(); l.size = new Size(2, h); l.backgroundColor = C.line;
+}
+
+async function build() {
+  const fam = config.widgetFamily || "large";
+  const w = new ListWidget();
+  w.backgroundColor = C.bg;
+  w.url = APP_URL;
+  w.setPadding(14, 16, 14, 16);
+  const res = await loadData();
+  if (res.error) { txt(w, res.error, 13, C.mut, "medium", 4); w.addSpacer(); return w; }
+  const data = res.data, sleep = data.anchors?.sleep ?? 1380;
+  const tm = data.tasks.filter(x => x.day === today && !x.allDay && x.start + x.dur > nowMin).sort((a, b) => a.start - b.start);
+  const items = tm.map(x => ({ x }));
+  if (sleep > nowMin) items.push({ anchor: true, start: sleep });
+  const max = { small: 2, medium: 2, large: 5, extraLarge: 8 }[fam] || 5;
+  const shown = items.slice(0, max);
+
+  // próxima atualização: quando a primeira tarefa da lista acabar
+  const first = shown[0];
+  const nextEnd = first && first.x ? first.x.start + first.x.dur : nowMin + 30;
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 30 * 60 * 1000, at(nextEnd).getTime() + 30000));
+
+  if (!shown.length) {
+    const r = w.addStack(); r.centerAlignContent();
+    icon(r, "moon", new Color("#557234"), false); r.addSpacer(10);
+    txt(r, "Dia encerrado", 16, C.ink, "bold");
+    w.addSpacer(); return w;
+  }
+  const small = fam === "small";
+  shown.forEach((it, k) => {
+    if (k) connector(w, small ? 6 : 10);
+    const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent();
+    if (!small) {
+      const L = r.addStack(); L.size = new Size(LEFT, R); L.centerAlignContent();
+      if (it.anchor) icon(L, "moon", new Color("#557234"), false);
+      else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.start <= nowMin);
+      r.addSpacer(10);
+    }
+    const col = r.addStack(); col.layoutVertically();
+    if (it.anchor) {
+      txt(col, hm(it.start), 13, C.mut, "medium");
+      txt(col, "Hora de descansar", small ? 14 : 16, C.ink, "bold");
+    } else {
+      const x = it.x, live = x.start <= nowMin;
+      if (live) {
+        const line = col.addStack(); line.centerAlignContent();
+        txt(line, "faltam ", 13, C.mut, "medium");
+        const d = line.addDate(at(x.start + x.dur)); d.applyTimerStyle();
+        d.font = Font.mediumRoundedSystemFont(13); d.textColor = C.mut;
+      } else txt(col, `${hm(x.start)}–${hm(x.start + x.dur)}${small ? "" : ` (${fdur(x.dur)})`}`, 13, C.mut, "medium");
+      txt(col, x.title || "Sem nome", small ? 14 : 16, C.ink, "bold");
+    }
+    r.addSpacer();
+  });
+  w.addSpacer();
+  return w;
+}
+
+const widget = await build();
+if (config.runsInWidget) Script.setWidget(widget);
+else await widget.presentLarge();
+Script.complete();
