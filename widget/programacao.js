@@ -34,7 +34,7 @@ async function loadData() {
   const t = await token();
   if (!t) return { error: "Abra o Scriptable e rode o script para colar a chave." };
   try {
-    const r = new Request(`https://api.github.com/repos/${OWNER}/${REPO}/contents/dados.json`);
+    const r = new Request(`https://api.github.com/repos/${OWNER}/${REPO}/contents/dados.json?ref=main&t=${Date.now()}`);
     r.headers = { Authorization: "Bearer " + t, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" };
     const data = await r.loadJSON();
     if (r.response.statusCode === 401 || r.response.statusCode === 404) {
@@ -99,7 +99,7 @@ async function build() {
   // próxima atualização: quando a primeira tarefa da lista acabar
   const first = shown[0];
   const nextEnd = first && first.x ? first.x.start + first.x.dur : nowMin + 30;
-  w.refreshAfterDate = new Date(Math.min(Date.now() + 30 * 60 * 1000, at(nextEnd).getTime() + 30000));
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 5 * 60 * 1000, at(nextEnd).getTime() + 30000));
 
   if (!shown.length) {
     const r = w.addStack(); r.centerAlignContent();
@@ -117,13 +117,14 @@ async function build() {
     else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.start <= nowMin, r0);
     r.addSpacer(small ? 8 : 10);
     const col = r.addStack(); col.layoutVertically();
+    col.size = new Size(small ? 96 : 268, 0);
     if (it.anchor) {
       txt(col, hm(it.start), small ? 12 : 13, C.mut, "medium");
       txt(col, small ? "Descansar" : "Hora de descansar", small ? 14 : 16, C.ink, "bold");
     } else {
       const x = it.x, live = x.start <= nowMin;
       if (live) {
-        const line = col.addStack(); line.centerAlignContent();
+        const line = col.addStack(); line.centerAlignContent(); line.size = new Size(small ? 96 : 268, 0);
         txt(line, "faltam ", 13, C.mut, "medium");
         const d = line.addDate(at(x.start + x.dur)); d.applyTimerStyle();
         d.font = Font.mediumRoundedSystemFont(13); d.textColor = C.mut;

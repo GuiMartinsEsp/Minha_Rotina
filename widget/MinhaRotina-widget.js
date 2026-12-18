@@ -56,7 +56,7 @@ async function loadData() {
   const t = await token();
   if (!t) return { error: "Abra o Scriptable e rode o script para colar a chave." };
   try {
-    const r = new Request(`https://api.github.com/repos/${OWNER}/${REPO}/contents/dados.json`);
+    const r = new Request(`https://api.github.com/repos/${OWNER}/${REPO}/contents/dados.json?ref=main&t=${Date.now()}`);
     r.headers = { Authorization: "Bearer " + t, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" };
     const data = await r.loadJSON();
     if (r.response.statusCode === 401 || r.response.statusCode === 404) {
@@ -88,7 +88,7 @@ async function build() {
   w.backgroundColor = C.bg;
   w.url = APP_URL;
   w.setPadding(14, 16, 14, 16);
-  w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
   const res = await loadData();
   const head = w.addStack();
