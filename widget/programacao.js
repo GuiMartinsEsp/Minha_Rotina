@@ -89,6 +89,11 @@ async function build() {
   w.setPadding(14, 16, 14, 16);
   const res = await loadData();
   if (res.error) { txt(w, res.error, 13, C.mut, "medium", 4); w.addSpacer(); return w; }
+  const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], MO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const dt = new Date();
+  const h = txt(w, `${WD[dt.getDay()]}., ${dt.getDate()} de ${MO[dt.getMonth()]}`, fam === "small" ? 13 : 15, new Color("#9fd26a"), "bold");
+  h.textColor = Color.dynamic(new Color("#3f5623"), new Color("#9fd26a"));
+  w.addSpacer(fam === "small" ? 6 : 10);
   const data = res.data, sleep = data.anchors?.sleep ?? 1380;
   const tm = data.tasks.filter(x => x.day === today && !x.allDay && x.start + x.dur > nowMin).sort((a, b) => a.start - b.start);
   const items = tm.map(x => ({ x }));
