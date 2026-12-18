@@ -67,17 +67,17 @@ const C = {
 const SYM = { check: "checkmark", nosmoke: "nosign", noalc: "wineglass", zen: "leaf", bell: "bell.fill", study: "graduationcap.fill", book: "book.fill", laptop: "laptopcomputer", people: "person.2.fill", chat: "bubble.left.fill", phone: "phone.fill", cart: "cart.fill", home: "house.fill", leaf: "leaf.fill", car: "car.fill", weight: "dumbbell.fill", run: "figure.run", walk: "figure.walk", coffee: "cup.and.saucer.fill", cake: "birthday.cake.fill", gift: "gift.fill", heart: "heart.fill", money: "dollarsign", music: "music.note", box: "shippingbox.fill", star: "star.fill", sun: "sun.max.fill", moon: "moon.fill" };
 const R = 30, LEFT = 30;
 
-function icon(stack, name, color, live) {
+function icon(stack, name, color, live, r = R) {
   const c = stack.addStack();
-  c.size = new Size(R, R); c.cornerRadius = R / 2; c.centerAlignContent();
+  c.size = new Size(r, r); c.cornerRadius = r / 2; c.centerAlignContent();
   c.backgroundColor = live ? color : C.soft;
   const sym = SFSymbol.named(SYM[name] || "circle.fill") || SFSymbol.named("circle.fill");
   const i = c.addImage(sym.image);
-  i.imageSize = new Size(14, 14); i.tintColor = live ? Color.white() : color;
+  i.imageSize = new Size(r * 0.47, r * 0.47); i.tintColor = live ? Color.white() : color;
 }
-function connector(w, h) {
+function connector(w, h, left = LEFT) {
   const s = w.addStack(); s.layoutHorizontally();
-  s.addSpacer((LEFT - 2) / 2);
+  s.addSpacer((left - 2) / 2);
   const l = s.addStack(); l.size = new Size(2, h); l.backgroundColor = C.line;
 }
 
@@ -109,18 +109,17 @@ async function build() {
   }
   const small = fam === "small";
   shown.forEach((it, k) => {
-    if (k) connector(w, small ? 6 : 10);
+    const r0 = small ? 26 : R;
+    if (k) connector(w, small ? 6 : 10, r0);
     const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent();
-    if (!small) {
-      const L = r.addStack(); L.size = new Size(LEFT, R); L.centerAlignContent();
-      if (it.anchor) icon(L, "moon", new Color("#557234"), false);
-      else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.start <= nowMin);
-      r.addSpacer(10);
-    }
+    const L = r.addStack(); L.size = new Size(r0, r0); L.centerAlignContent();
+    if (it.anchor) icon(L, "moon", new Color("#557234"), false, r0);
+    else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.start <= nowMin, r0);
+    r.addSpacer(small ? 8 : 10);
     const col = r.addStack(); col.layoutVertically();
     if (it.anchor) {
-      txt(col, hm(it.start), 13, C.mut, "medium");
-      txt(col, "Hora de descansar", small ? 14 : 16, C.ink, "bold");
+      txt(col, hm(it.start), small ? 12 : 13, C.mut, "medium");
+      txt(col, small ? "Descansar" : "Hora de descansar", small ? 14 : 16, C.ink, "bold");
     } else {
       const x = it.x, live = x.start <= nowMin;
       if (live) {
@@ -129,7 +128,7 @@ async function build() {
         const d = line.addDate(at(x.start + x.dur)); d.applyTimerStyle();
         d.font = Font.mediumRoundedSystemFont(13); d.textColor = C.mut;
       } else txt(col, `${hm(x.start)}–${hm(x.start + x.dur)}${small ? "" : ` (${fdur(x.dur)})`}`, 13, C.mut, "medium");
-      txt(col, x.title || "Sem nome", small ? 14 : 16, C.ink, "bold");
+      txt(col, x.title || "Sem nome", small ? 14 : 16, C.ink, "bold", small && shown.length === 1 ? 3 : 1);
     }
     r.addSpacer();
   });
