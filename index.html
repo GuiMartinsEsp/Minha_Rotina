@@ -138,6 +138,38 @@ h2{font-size:14px;font-weight:800;color:var(--mut);margin:22px 0 8px}
 .now .rail::before{display:none}
 .now .ln{position:absolute;left:50px;right:0;top:-1px;height:2px;background:var(--now);border-radius:2px}
 .now .dot{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--now)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:18px;padding:4px;margin-top:14px}
+.seg button{border-radius:14px;padding:10px 0;font-weight:800;color:var(--mut);font-size:15px}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgb(15 25 8/.12)}
+.fc{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:16px;margin-top:12px}
+.fc h3{margin:0 0 4px;font-size:17px;font-weight:900}
+.fc p{margin:6px 0 0;color:var(--mut);font-size:14.5px;line-height:1.45}
+.fc p b,.fc li b{color:var(--ink)}
+.fhero{display:flex;align-items:center;gap:14px}
+.fhero .big{font-size:48px;line-height:1;font-weight:900;color:var(--g2)}
+.fhero .w{flex:1}.fhero .w b{display:block;font-size:17px;font-weight:900}.fhero .w small{color:var(--mut);font-weight:700}
+.fbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:16px;background:var(--g);color:#fff;font-weight:900;font-size:16px;margin-top:12px}
+.fbtn.sec{background:var(--soft);color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--mut)}
+.fgrid input{border:1.5px solid var(--line);border-radius:12px;padding:10px;font:700 16px Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.fnum{display:flex;gap:8px;margin-top:10px}.fnum div{flex:1;background:var(--bg);border-radius:14px;padding:10px 12px}.fnum b{display:block;font-size:22px;font-weight:900;color:var(--g2)}.fnum small{font-weight:700;color:var(--mut);font-size:12.5px}
+.tl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;color:var(--mut)}
+.tl li i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.tl li.ok{color:var(--ink)}.tl li.ok i{background:#4ea56b;border-color:#4ea56b;color:#fff}.tl li.ok i .i{width:13px;height:13px}
+.tl li.nx i{border-color:var(--g2)}.tl li em{font-style:normal;font-weight:900;color:var(--ink);display:block}
+.ev{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.ev td{padding:7px 0;border-top:1px solid var(--line);vertical-align:middle}.ev td:last-child{text-align:right;font-weight:900;white-space:nowrap;padding-left:8px}
+.ev .bar{height:8px;border-radius:4px;background:var(--g2);margin-top:4px}
+.plan{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.plan button{display:flex;align-items:center;gap:10px;text-align:start;background:var(--bg);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px;min-height:48px}
+.plan button i{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center}
+.plan button[aria-pressed=true]{color:var(--mut)}.plan button[aria-pressed=true] i{background:var(--g);border-color:var(--g);color:#fff}
+.fc textarea{width:100%;box-sizing:border-box;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:600 15px Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);margin-top:8px;resize:vertical}
+.src{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--mut)}.src li{margin:5px 0}.src a{color:var(--g2);font-weight:700}
+.sos{text-align:center}.sos .clock{font-size:54px;font-weight:900;color:var(--g2);font-variant-numeric:tabular-nums;margin:6px 0}
+.sos ol{text-align:start;margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:15px}.sos ol li{margin:6px 0}.sos ol b{color:var(--ink)}
 .fab{position:fixed;right:max(18px,calc(50% - 292px));bottom:calc(156px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:22px;background:var(--g);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgb(40 60 20/.35);z-index:5}
 .fab svg.i{width:30px;height:30px;stroke-width:2.6}
 .toast{position:fixed;left:50%;bottom:calc(228px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-weight:800;font-size:14.5px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
@@ -193,8 +225,12 @@ h2{font-size:14px;font-weight:800;color:var(--mut);margin:22px 0 8px}
 .it .chk{--c:var(--g)}
 </style>
 <section class="wrap" id="vHab" hidden>
+ <div class="seg" id="hSeg" role="tablist"><button data-hseg="lista" role="tab">Meus hábitos</button><button data-hseg="fumo" role="tab">Parar de fumar</button></div>
+ <div id="hFumo" hidden></div>
+ <div id="hMain">
  <div class="sum"><div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" stroke="var(--soft)"/><circle id="hArc" cx="29" cy="29" r="24" stroke="var(--g2)" stroke-linecap="round" stroke-dasharray="0 151"/></svg><b id="hTxt"></b></div><p id="hSum"></p></div>
  <div id="hList"></div>
+ </div>
 </section>
 <section class="wrap" id="vShop" hidden>
  <form class="sadd" id="shForm"><input type="text" id="shName" placeholder="Adicionar item…" autocomplete="off" enterkeyhint="done"><input type="text" id="shQty" placeholder="Qtd" autocomplete="off"><button type="submit" aria-label="Adicionar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
@@ -444,7 +480,7 @@ function renderHead(){
  $('inboxN').hidden=!n; $('inboxN').textContent=n;
  const R=tab==='rotina';
  for(const id of ['weekBar','btnSearch','btnToday','btnInbox'])$(id).hidden=!R;
- $('vRot').hidden=!R; $('vHab').hidden=tab!=='habitos'; $('vShop').hidden=tab!=='compras'; $('fab').hidden=tab==='compras';
+ $('vRot').hidden=!R; $('vHab').hidden=tab!=='habitos'; $('vShop').hidden=tab!=='compras'; $('fab').hidden=tab==='compras'||(tab==='habitos'&&hSeg==='fumo');
  $('fab').setAttribute('aria-label',tab==='habitos'?'Novo hábito':'Nova tarefa');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
  if(tab==='habitos'){const t=today(),dw=parse(t).getDay(),due=S.habits.filter(h=>(h.days||[]).includes(dw));
@@ -619,6 +655,7 @@ function streak(h){
 function record(h){let best=0,cur=0;const t=today();for(let d=hStart(h);d<=t;d=addD(d,1)){if(val(h,d))cur=0;else best=Math.max(best,++cur)}return best}
 function rate(h){const t=today(),c=hStart(h);let tot=0,ok=0;for(let k=0;k<30;k++){const d=addD(t,-k);if(d<c)break;if(isQuit(h)){tot++;if(!val(h,d))ok++}else if(hDays(h).includes(parse(d).getDay())){tot++;if(val(h,d))ok++}}return tot?Math.round(ok/tot*100):0}
 function renderHab(){
+ renderFumo();
  const t=today(),dw=parse(t).getDay(),hs=[...S.habits].sort((a,b)=>isQuit(b)-isQuit(a)||(a.order??a.createdAt??0)-(b.order??b.createdAt??0));
  const due=hs.filter(h=>!isQuit(h)&&!isWeek(h)&&hDays(h).includes(dw)),dn=due.filter(h=>val(h,t)>0).length,p=due.length?dn/due.length:0;
  $('hArc').setAttribute('stroke-dasharray',`${(p*150.8).toFixed(1)} 151`);$('hTxt').textContent=due.length?`${Math.round(p*100)}%`:'–';
@@ -708,6 +745,66 @@ $('shClear').onclick=()=>{const gone=S.shop.filter(x=>x.done);gone.forEach(x=>dr
 $('shCopy').onclick=async()=>{const pend=S.shop.filter(x=>!x.done);
  const txt='*Lista de compras*\n'+CATS.map(([k,v])=>{const its=pend.filter(x=>(CN[x.cat]?x.cat:'out')===k);return its.length?`\n*${v}*\n`+its.map(x=>`- ${x.name}${x.qty?` (${x.qty})`:''}`).join('\n'):''}).join('\n');
  try{await navigator.clipboard.writeText(txt);toast('Lista copiada. É só colar no WhatsApp.')}catch{toast('Não consegui copiar neste aparelho.')}};
+
+/* ---- parar de fumar ---- */
+var FUMO=lsGet('rotina.fumo',{cpd:'',price:'',plan:{},why:''});
+var hSeg=localStorage.getItem('ui.hseg')||'lista', sosEnd=0, sosT=null;
+const smokeHabit=()=>S.habits.find(h=>isQuit(h)&&(h.icon==='nosmoke'||/fum|tabag|cigarr/i.test(h.name)));
+const MILES=[[1/72,'20 minutos','A frequência cardíaca e a pressão arterial caem.'],[0.5,'12 horas','O monóxido de carbono no sangue volta ao normal.'],[14,'2 semanas','A circulação melhora e o pulmão começa a funcionar melhor (de 2 a 12 semanas).'],[30,'1 mês','A tosse e a falta de ar começam a diminuir (de 1 a 9 meses).'],[365,'1 ano','O risco de doença do coração cai para cerca da metade do de quem fuma.'],[1825,'5 anos','O risco de AVC vai chegando ao de quem não fuma (de 5 a 15 anos).'],[3650,'10 anos','O risco de câncer de pulmão cai para cerca da metade.'],[5475,'15 anos','O risco de doença do coração fica igual ao de quem nunca fumou.']];
+const PLAN=[['motivos','Escrever meus motivos para parar'],['gatilhos','Saber meus gatilhos (café, álcool, estresse, depois de comer)'],['ubs','Procurar a UBS para o grupo e os remédios grátis'],['medico','Conversar com um médico sobre remédio'],['casa','Tirar cigarros, isqueiros e cinzeiros de casa e do carro'],['avisar','Contar para pessoas próximas e pedir apoio'],['plano','Combinar o que fazer na hora da vontade']];
+const EVID=[['Sem remédio',6],['Adesivo sozinho',8],['Bupropiona',9],['Goma ou pastilha sozinha',9],['Adesivo + goma juntos','~14'],['Vareniclina','12 a 16'],['Citisina','10 a 18']];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+function saveFumo(){lsSet('rotina.fumo',FUMO)}
+function renderFumo(){
+ if(!hSeg)hSeg='lista';
+ document.querySelectorAll('#hSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.hseg===hSeg));
+ $('hMain').hidden=hSeg!=='lista'; $('hFumo').hidden=hSeg!=='fumo';
+ if(hSeg!=='fumo'||!FUMO)return;
+ if($('hFumo').contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return;
+ const h=smokeHabit(), days=h?streak(h):0, rec=h?record(h):0;
+ const cpd=parseFloat(String(FUMO.cpd).replace(',','.'))||0, price=parseFloat(String(FUMO.price).replace(',','.'))||0;
+ const cig=Math.round(days*cpd), money=cig/20*price;
+ let next=MILES.findIndex(m=>days<m[0]);
+ const tl=MILES.map((m,i)=>`<li class="${days>=m[0]?'ok':i===next?'nx':''}"><i>${days>=m[0]?ico('check'):''}</i><span><em>${m[1]}</em>${m[2]}</span></li>`).join('');
+ const plan=PLAN.map(([k,v])=>`<button data-fplan="${k}" aria-pressed="${!!FUMO.plan?.[k]}"><i>${FUMO.plan?.[k]?ico('check'):''}</i>${v}</button>`).join('');
+ const mx=16, ev=EVID.map(([n,v])=>{const x=typeof v==='number'?v:14;/* faixas: barra no meio */return `<tr><td>${n}<div class="bar" style="width:${(x/mx*100).toFixed(0)}%;opacity:${n==='Sem remédio'?.35:1}"></div></td><td>${v} em 100</td></tr>`}).join('');
+ const sosOn=sosEnd>Date.now();
+ $('hFumo').innerHTML=`
+ <div class="fc"><div class="fhero"><span class="big">${days}</span><div class="w"><b>${days===1?'dia':'dias'} sem fumar</b><small>${h?`Recorde: ${pl(rec,'dia','dias')}`:'Crie um hábito de abandonar com o ícone de cigarro para contar'}</small></div></div>
+  <button class="fbtn" id="fSos">${ico('flame')} Estou com vontade agora</button>
+  ${h?`<button class="fbtn sec" data-slip="${esc(h.id)}">Registrar um deslize hoje</button>`:''}</div>
+ <div class="fc sos" id="fSosBox" ${sosOn?'':'hidden'}><h3>Segure firme por 5 minutos</h3><div class="clock" id="fClock">5:00</div>
+  <p>A vontade forte costuma durar poucos minutos e passa mesmo sem fumar.</p>
+  <ol><li><b>Adie:</b> diga a si mesmo "agora não, daqui a 5 minutos eu vejo".</li><li><b>Respire fundo:</b> puxe o ar devagar pelo nariz e solte pela boca, 5 vezes.</li><li><b>Beba água</b> gelada, aos poucos.</li><li><b>Mude de atividade:</b> levante, caminhe, escove os dentes, mande mensagem para alguém.</li></ol>
+  <button class="fbtn sec" id="fSosOk">Passou</button></div>
+ <div class="fc"><h3>O que você já ganhou</h3>
+  <div class="fgrid"><label>Cigarros por dia<input id="fCpd" inputmode="decimal" placeholder="ex.: 10" value="${esc(FUMO.cpd)}"></label><label>Preço do maço (R$)<input id="fPrice" inputmode="decimal" placeholder="ex.: 12" value="${esc(FUMO.price)}"></label></div>
+  ${cpd&&price?`<div class="fnum"><div><b>${cig.toLocaleString('pt-BR')}</b><small>cigarros que você não fumou</small></div><div><b>${brl(money)}</b><small>economizados</small></div></div><p>Em um ano sem fumar são ${brl(cpd*365/20*price)}.</p>`:'<p>Preencha os dois campos para ver quanto você já economizou.</p>'}</div>
+ <div class="fc"><h3>O que já melhorou no seu corpo</h3><p>Segundo a Organização Mundial da Saúde, depois do último cigarro:</p><ul class="tl">${tl}</ul></div>
+ <div class="fc"><h3>Meu plano</h3><p>Passos que o Ministério da Saúde e o INCA recomendam para aumentar as chances.</p><div class="plan">${plan}</div>
+  <p style="margin-top:12px"><b>Meus motivos para parar</b></p><textarea id="fWhy" placeholder="Ex.: ver meu filho crescer, voltar a correr, economizar">${esc(FUMO.why||'')}</textarea></div>
+ <div class="fc"><h3>De graça pelo SUS</h3><p>O Programa Nacional de Controle do Tabagismo oferece, sem custo, <b>adesivo de nicotina</b> (7, 14 e 21 mg), <b>goma de nicotina</b> (2 mg) e <b>bupropiona</b> (150 mg), junto com acompanhamento em grupo ou individual.</p><p><b>Como entrar:</b> vá à UBS mais perto de você e peça para participar do tratamento do tabagismo. Dúvidas pelo Disque Saúde <b>136</b>.</p></div>
+ <div class="fc"><h3>O que funciona, segundo os estudos</h3><p>Uma revisão da Cochrane (2023) com mais de 300 estudos mostra quantas pessoas, de cada 100, continuavam sem fumar 6 meses depois:</p><table class="ev">${ev}</table>
+  <p>Usar <b>dois tipos de reposição juntos</b> (adesivo para o dia todo mais goma na hora da vontade) funciona parecido com a vareniclina, e os dois estão no SUS. Somar <b>acompanhamento</b> ao remédio aumenta ainda mais as chances.</p>
+  <p>Vareniclina e citisina não estão no SUS e precisam de receita. O cigarro eletrônico teve resultado nos estudos, mas a venda é proibida no Brasil pela Anvisa. Qualquer remédio, só com orientação médica.</p></div>
+ <div class="fc"><h3>Fontes</h3><ul class="src">
+  <li><a href="https://www.who.int/news-room/q-a-detail/health-benefits-of-smoking-cessation" target="_blank" rel="noopener">OMS: benefícios de parar de fumar</a></li>
+  <li><a href="https://www.cochrane.org/CD015226/TOBACCO_how-effective-are-medications-and-e-cigarettes-quitting-smoking-and-what-works-best" target="_blank" rel="noopener">Cochrane (2023): remédios e cigarro eletrônico para parar de fumar</a></li>
+  <li><a href="https://pubmed.ncbi.nlm.nih.gov/27009521/" target="_blank" rel="noopener">Cochrane: remédio junto com apoio comportamental</a></li>
+  <li><a href="https://www.gov.br/saude/pt-br/assuntos/pcdt/arquivos/2020/pcdt_tabagismo.pdf" target="_blank" rel="noopener">Ministério da Saúde: protocolo clínico do tabagismo (PCDT)</a></li>
+  <li><a href="https://ninho.inca.gov.br/jspui/bitstream/123456789/7139/1/tire-duvidas-pnct-2014.pdf" target="_blank" rel="noopener">INCA: tire dúvidas sobre o programa do SUS</a></li>
+  <li><a href="https://site.cff.org.br/noticia/Noticias-gerais/08/06/2026/sus-amplia-oferta-de-tratamento-para-quem-deseja-parar-de-fumar-e-fortalece-papel-dos-farmaceuticos" target="_blank" rel="noopener">CFF (2026): SUS amplia a oferta de tratamento</a></li>
+ </ul><p>Este conteúdo informa e não substitui uma consulta.</p></div>`;
+ if(sosOn)tickSos();
+}
+function tickSos(){const el=$('fClock');if(!el)return;const r=Math.max(0,sosEnd-Date.now());el.textContent=`${Math.floor(r/60000)}:${String(Math.floor(r/1000)%60).padStart(2,'0')}`;
+ clearTimeout(sosT);if(r>0)sosT=setTimeout(tickSos,500);else{el.textContent='Passou!';sosEnd=0}}
+$('hSeg').addEventListener('click',e=>{const b=e.target.closest('[data-hseg]');if(!b)return;hSeg=b.dataset.hseg;try{localStorage.setItem('ui.hseg',hSeg)}catch{}renderHab();renderHead()});
+$('hFumo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='fSos'){sosEnd=Date.now()+5*60000;$('fSosBox').hidden=false;tickSos();$('fSosBox').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(b.id==='fSosOk'){sosEnd=0;clearTimeout(sosT);$('fSosBox').hidden=true;toast('Muito bem. Cada vontade vencida deixa a próxima mais fraca.')}
+ else if(b.dataset.fplan){const k=b.dataset.fplan;FUMO={...FUMO,plan:{...(FUMO.plan||{}),[k]:!FUMO.plan?.[k]}};saveFumo();renderFumo()}});
+$('hFumo').addEventListener('change',e=>{const t=e.target;if(t.id==='fCpd')FUMO={...FUMO,cpd:t.value.trim()};else if(t.id==='fPrice')FUMO={...FUMO,price:t.value.trim()};else if(t.id==='fWhy')FUMO={...FUMO,why:t.value};else return;saveFumo();if(t.id!=='fWhy'){t.blur();renderFumo()}});
 
 /* ---- registro rápido ---- */
 const WDL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
@@ -802,11 +899,11 @@ async function ghPut(data,sha,c=SYNC.cfg){
  if(!r.ok)throw ghErr(r);
  return{sha:(await r.json()).content.sha};
 }
-function snapshot(){return{savedAt:savedAt(),tasks:tasks||[],habits:S.habits,shop:S.shop,bdays:S.bdays,anchors}}
+function snapshot(){return{savedAt:savedAt(),tasks:tasks||[],habits:S.habits,shop:S.shop,bdays:S.bdays,anchors,fumo:FUMO}}
 function adopt(d){
  SYNCQ=true;
- try{tasks=Array.isArray(d.tasks)?d.tasks:[];S.habits=d.habits||[];S.shop=d.shop||[];S.bdays=d.bdays||[];if(d.anchors)anchors=d.anchors;
-  lsSet('rotina.tasks',tasks);lsSet(LS.habits,S.habits);lsSet(LS.shop,S.shop);lsSet(LS.bdays,S.bdays);lsSet('rotina.anchors',anchors);
+ try{tasks=Array.isArray(d.tasks)?d.tasks:[];S.habits=d.habits||[];S.shop=d.shop||[];S.bdays=d.bdays||[];if(d.fumo)FUMO=d.fumo;if(d.anchors)anchors=d.anchors;
+  lsSet('rotina.tasks',tasks);lsSet(LS.habits,S.habits);lsSet(LS.shop,S.shop);lsSet(LS.bdays,S.bdays);lsSet('rotina.fumo',FUMO);lsSet('rotina.anchors',anchors);
   try{localStorage.setItem('rotina.savedAt',String(d.savedAt||Date.now()))}catch{}}
  finally{SYNCQ=false}
  setBase(d.savedAt);render();
