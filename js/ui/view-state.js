@@ -9,6 +9,7 @@ export const view = {
   tab: tabFromHash(),
   day: today(),
   allDayOpen: false,
+  allDayDoneOpen: false,
   foodTab: 'semana',
   foodWeek: null, // null: a semana que o app sugere
   habitsTab: localStorage.getItem(HABITS_TAB_KEY) === 'fumo' ? 'fumo' : 'lista',

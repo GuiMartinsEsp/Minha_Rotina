@@ -1,6 +1,6 @@
 // Guarda o app inteiro no aparelho. Cada versão é baixada por completo antes de valer, para nunca misturar
 // arquivos de versões diferentes. CACHE e SHELL são escritos por tools/update-sw.mjs: rode antes de publicar.
-const CACHE = "minha-rotina-1be02a5f2a77";
+const CACHE = "minha-rotina-e9eb1ec3c202";
 const SHELL = [
   "./",
   "css/base.css",

@@ -50,19 +50,19 @@ const notices = () => {
 };
 
 /* ---- dia inteiro ---- */
-const allDaySummary = items => {
-  const pending = items.filter(t => !t.done);
-  if (!pending.length) return items.length === 1 ? '1 item, feito' : `${items.length} itens, tudo feito`;
-  return pending.map(t => t.title).join(', ');
-};
 const allDayRow = t => `<div class="line${t.done ? ' done' : ''}" style="--c:${esc(t.color)}"><span class="pill">${icon(t.icon)}</span>
-  <button type="button" class="t" data-edit="${esc(t.id)}">${esc(t.title)}</button>${checkButton('done', t.id, `Concluir ${t.title}`)}</div>`;
+  <button type="button" class="t" data-edit="${esc(t.id)}">${esc(t.title)}</button>${checkButton('done', t.id, `${t.done ? 'Reabrir' : 'Concluir'} ${t.title}`)}</div>`;
+/** Uma barra que abre e fecha; some quando não tem nada. */
+const renderAllDayGroup = (bar, count, list, items, open) => {
+  $(bar).hidden = !items.length;
+  $(count).textContent = `${items.length}: ${items.map(t => t.title).join(', ')}`;
+  $(bar).setAttribute('aria-expanded', open);
+  $(list).hidden = !open || !items.length;
+  $(list).innerHTML = items.map(allDayRow).join('');
+};
 const renderAllDay = items => {
-  $('adH').hidden = !items.length;
-  $('adN').textContent = allDaySummary(items);
-  $('adH').setAttribute('aria-expanded', view.allDayOpen);
-  $('allday').hidden = !view.allDayOpen || !items.length;
-  $('allday').innerHTML = items.map(allDayRow).join('');
+  renderAllDayGroup('adH', 'adN', 'allday', items.filter(t => !t.done), view.allDayOpen);
+  renderAllDayGroup('adDoneH', 'adDoneN', 'alldayDone', items.filter(t => t.done), view.allDayDoneOpen);
 };
 
 /* ---- linha do tempo ---- */
@@ -128,7 +128,7 @@ export const setUpDayView = () => {
     edit: id => openTask(find('tasks', id)),
     add: start => openTask(createTask({ day: view.day, start: +start }), { isNew: true }),
     anchor: openAnchors,
-    toggleAllDay: () => updateView({ allDayOpen: !view.allDayOpen }),
+    toggleAllDay: key => updateView({ [key]: !view[key] }),
     bringLate: bringOverdue,
   });
   $('anForm').addEventListener('submit', saveAnchors);

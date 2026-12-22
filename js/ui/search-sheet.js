@@ -52,7 +52,7 @@ const showDay = (day, patch) => { closeSheet('search'); goToDay(day, patch); scr
 const openResult = id => {
   const t = find('tasks', id);
   if (!t) return;
-  if (t.day) { showDay(t.day, t.allDay ? { allDayOpen: true } : {}); return; }
+  if (t.day) { showDay(t.day, t.allDay ? { [t.done ? 'allDayDoneOpen' : 'allDayOpen']: true } : {}); return; }
   closeSheet('search');
   openTask(t);
 };
