@@ -1,24 +1,73 @@
-const CACHE = "minha-rotina-v1797873733";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
+// Guarda o app inteiro no aparelho. Cada versão é baixada por completo antes de valer, para nunca misturar
+// arquivos de versões diferentes. CACHE e SHELL são escritos por tools/update-sw.mjs: rode antes de publicar.
+const CACHE = "minha-rotina-bff9b7d433a7";
+const SHELL = [
+  "./",
+  "css/base.css",
+  "css/day.css",
+  "css/habits.css",
+  "css/navigation.css",
+  "css/sheets.css",
+  "css/shopping.css",
+  "fonts/nunito.woff2",
+  "icons/apple-touch-icon.png",
+  "icons/favicon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "index.html",
+  "js/domain/calendar.js",
+  "js/domain/dates.js",
+  "js/domain/day-plan.js",
+  "js/domain/duration.js",
+  "js/domain/groceries.js",
+  "js/domain/habits.js",
+  "js/domain/quick-entry.js",
+  "js/domain/smoking.js",
+  "js/domain/text.js",
+  "js/github-file.js",
+  "js/main.js",
+  "js/store.js",
+  "js/sync.js",
+  "js/ui/day-view.js",
+  "js/ui/dock.js",
+  "js/ui/dom.js",
+  "js/ui/gestures.js",
+  "js/ui/habit-sheet.js",
+  "js/ui/habits-view.js",
+  "js/ui/header.js",
+  "js/ui/icons.js",
+  "js/ui/inbox-sheet.js",
+  "js/ui/item-sheet.js",
+  "js/ui/pickers.js",
+  "js/ui/search-sheet.js",
+  "js/ui/sheet.js",
+  "js/ui/shopping-view.js",
+  "js/ui/smoking-view.js",
+  "js/ui/sync-sheet.js",
+  "js/ui/task-sheet.js",
+  "js/ui/toast.js",
+  "js/ui/view-state.js",
+  "js/updates.js",
+  "manifest.webmanifest"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
+});
+
 // Apaga só as cópias antigas deste app: os outros apps em guimartinsesp.github.io dividem o mesmo espaço de cache.
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("minha-rotina-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith("minha-rotina-") && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
 self.addEventListener("fetch", e => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
-    // a página vem sempre da rede (versão nova na hora); sem internet ou lenta (>4 s), usa a cópia guardada
-    e.respondWith(caches.open(CACHE).then(async c => {
-      const net = fetch(req.url, { cache: "no-cache" }).then(r => { if (r.ok) c.put("index.html", r.clone()); return r; });
-      const hit = await c.match("index.html");
-      if (!hit) return net;
-      return Promise.race([net, new Promise(ok => setTimeout(() => ok(hit), 4000))]).catch(() => hit);
-    }));
-    return;
-  }
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req, { cache: "no-cache" }).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  e.respondWith(caches.open(CACHE)
+    .then(c => c.match(e.request, { ignoreSearch: true }))
+    .then(hit => hit || fetch(e.request)));
 });

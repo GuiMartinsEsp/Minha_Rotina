@@ -1,0 +1,11 @@
+.grp-h{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);margin-top:10px}
+.grp-h h2{margin:0}
+.grp{background:var(--card);border-radius:var(--r-l);padding:2px 8px 2px 4px}
+.it{display:flex;align-items:center;--c:var(--g-text)}
+.it+.it{border-top:1px solid var(--line)}
+.it .nm{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:8px;font-weight:700;font-size:16.5px;min-height:52px}
+.it .nm small{font-weight:700;color:var(--mut);font-size:14.5px;flex:none}
+.blank{text-align:center;padding:48px 20px;color:var(--mut)}
+.blank svg.i{width:44px;height:44px;margin:0 auto 12px;color:var(--g-text);stroke-width:1.6}
+.blank b{font-size:18px;font-weight:800;color:var(--ink)}
+.blank p{margin:6px 0 0;font-size:15px}
