@@ -32,10 +32,13 @@ const dayButton = day => {
 export const renderHeader = () => {
   const isRoutine = view.tab === 'rotina';
   const [title, subtitle] = headings[view.tab]();
+  const canReturn = isRoutine && view.day !== today();
   $('title').textContent = title;
+  $('title').disabled = !canReturn;
+  if (canReturn) $('title').setAttribute('aria-label', `${title}, voltar para hoje`); else $('title').removeAttribute('aria-label');
   $('subtitle').textContent = subtitle;
   for (const id of ['weekBar', 'btnSearch', 'btnInbox']) $(id).hidden = !isRoutine;
-  $('btnToday').hidden = !isRoutine || view.day === today();
+  $('btnToday').hidden = !canReturn;
   if (!isRoutine) return;
   $('days').innerHTML = weekOf(view.day).map(dayButton).join('');
   $('weekBar').setAttribute('aria-label', `Semana de ${formatDate(weekOf(view.day)[0], { day: 'numeric', month: 'long' })}`);
@@ -50,5 +53,7 @@ export const setUpHeader = () => {
   $('prevW').onclick = () => moveWeek(-1);
   $('nextW').onclick = () => moveWeek(1);
   $('btnToday').onclick = () => goToDay(today());
+  // o nome e a data inteiros servem de botão
+  $('heading').onclick = () => { if (!$('title').disabled) goToDay(today()); };
   onSwipe($('weekBar'), moveWeek);
 };
