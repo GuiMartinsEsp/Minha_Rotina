@@ -1,8 +1,9 @@
 import { addDays, formatDate, inlineDate, longDate, relativeDetail, relativeName, today, weekOf, WEEKDAYS, parseYmd } from '../domain/dates.js';
+import { birthdaysOn, birthdayTitle } from '../domain/calendar.js';
 import { inboxTasks } from '../domain/day-plan.js';
 import { currentWeek, isPlanSaved } from './food-state.js';
 import { data } from '../store.js';
-import { $, onAction } from './dom.js';
+import { $, esc, onAction } from './dom.js';
 import { onSwipe } from './gestures.js';
 import { goToDay, view } from './view-state.js';
 
@@ -18,11 +19,14 @@ const headings = {
 };
 
 const dayButton = day => {
-  const pending = data.tasks.some(t => t.day === day && !t.done);
+  const pending = data.tasks.filter(t => t.day === day && !t.done);
+  const birthdays = birthdaysOn(data.bdays, day);
+  // aniversário por último, para ficar por cima quando as bolinhas se sobrepõem
+  const dots = pending.map(t => `<i style="--c:${esc(t.color)}"></i>`).join('') + '<i class="bd"></i>'.repeat(birthdays.length);
   const selected = day === view.day;
-  const label = longDate(day) + (pending ? ', com pendências' : '');
-  return `<button type="button" class="d${selected ? ' sel' : ''}${day === today() ? ' tod' : ''}${pending ? ' has' : ''}" data-day="${day}" aria-label="${label}"${selected ? ' aria-current="date"' : ''}>
-    <span>${WEEKDAYS[parseYmd(day).getDay()]}</span><b>${parseYmd(day).getDate()}</b><i></i></button>`;
+  const label = longDate(day) + (pending.length ? ', com pendências' : '') + birthdays.map(b => `, ${birthdayTitle(b)}`).join('');
+  return `<button type="button" class="d${selected ? ' sel' : ''}${day === today() ? ' tod' : ''}" data-day="${day}" aria-label="${esc(label)}"${selected ? ' aria-current="date"' : ''}>
+    <span>${WEEKDAYS[parseYmd(day).getDay()]}</span><b>${parseYmd(day).getDate()}</b><span class="evs">${dots}</span></button>`;
 };
 
 export const renderHeader = () => {

@@ -14,11 +14,14 @@ h1{font-size:29px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-.01e
 .d{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:15px;min-height:60px;color:#1b2414;line-height:1.2}
 .d span{font-size:12.5px;font-weight:700;color:#5c6852}
 .d b{font-size:18px;font-weight:800}
-.d i{width:5px;height:5px;border-radius:50%;background:var(--g);opacity:0;margin-top:3px}
-.d.has i{opacity:1}
+/* cada bolinha encolhe o espaço que ocupa, não o tamanho: em dia cheio elas se sobrepõem */
+.evs{display:flex;justify-content:center;width:26px;height:8px;margin-top:3px}
+.evs i{flex:0 1 7px;width:0;height:8px;position:relative}
+.evs i::before{content:"";box-sizing:border-box;position:absolute;left:50%;margin-left:-4.5px;width:9px;height:9px;border-radius:50%;background:var(--c);border:1px solid #fff}
+.evs .bd{--c:#f2b705}
 .d.tod b{color:var(--g);font-weight:900}
 .d.sel{background:var(--g)}
-.d.sel :is(span,b){color:#fff}.d.sel i{background:#fff}
+.d.sel :is(span,b){color:#fff}
 .nav{width:34px;height:60px;display:grid;place-items:center;color:#5c6852;flex:none}
 .nav svg.i{width:18px;height:18px}
 
