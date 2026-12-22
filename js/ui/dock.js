@@ -4,6 +4,7 @@ import { createTask, endOf, suggestedStart } from '../domain/day-plan.js';
 import { parseQuickEntry } from '../domain/quick-entry.js';
 import { put, remove } from '../store.js';
 import { $, onAction } from './dom.js';
+import { foodCapture } from './food-view.js';
 import { openHabit } from './habit-sheet.js';
 import { addGroceries } from './shopping-view.js';
 import { openTask } from './task-sheet.js';
@@ -27,7 +28,8 @@ const newTask = () => openTask(createTask({ day: view.day, start: suggestedStart
 const CONTEXTS = {
   rotina: { placeholder: 'Ex.: dentista sexta 14h', capture: captureTask, create: newTask, createLabel: 'Nova tarefa' },
   habitos: { placeholder: 'Ex.: dentista sexta 14h', capture: captureTask, create: () => openHabit(null), createLabel: 'Novo hábito' },
-  compras: { placeholder: 'Ex.: 2 kg de arroz, leite', capture: addGroceries },
+  compras: { placeholder: 'Ex.: 2 kg de arroz, leite', capture: addGroceries, label: 'Adicionar à lista de compras' },
+  comida: foodCapture,
 };
 
 export const renderDock = () => {
@@ -36,7 +38,7 @@ export const renderDock = () => {
   $('btnNew').hidden = !canCreate;
   if (canCreate) $('btnNew').setAttribute('aria-label', context.createLabel);
   $('capIn').placeholder = context.placeholder;
-  $('capIn').setAttribute('aria-label', view.tab === 'compras' ? 'Adicionar à lista de compras' : 'Registrar uma tarefa');
+  $('capIn').setAttribute('aria-label', context.label || 'Registrar uma tarefa');
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === view.tab));
 };
 
@@ -46,7 +48,7 @@ const submit = e => {
   if (!text) { $('capIn').focus(); return; }
   $('capIn').value = '';
   CONTEXTS[view.tab].capture(text);
-  if (view.tab !== 'compras') $('capIn').blur(); // em compras a pessoa costuma digitar vários seguidos
+  if (!['compras', 'comida'].includes(view.tab)) $('capIn').blur(); // em compras e comida a pessoa costuma digitar vários seguidos
 };
 
 export const setUpDock = () => {

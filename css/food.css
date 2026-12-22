@@ -1,0 +1,39 @@
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fweek{display:flex;align-items:center;background:var(--card);border-radius:var(--r-l);margin-top:12px;padding:0 6px}
+.fweek b{flex:1;text-align:center;font-weight:800;font-size:17px;line-height:1.25}
+.fweek small{display:block;font-weight:600;color:var(--mut)}
+.fweek .nav{width:var(--tap);color:var(--ink)}
+.hint{margin:12px 2px}
+.wide{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--g);color:#fff;font-weight:800;font-size:16.5px;padding:8px 14px;margin-top:12px}
+.wide.quiet{background:var(--card);color:var(--g-text);font-size:15px}
+.fbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.now-day{color:var(--g-text)}
+.meal{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 6px 9px 10px;min-height:54px}
+.meal+.meal,.fline+.fline,.fstep+.fstep{border-top:1px solid var(--line)}
+.meal .when{width:58px;flex:none;font-size:14px;font-weight:700;color:var(--mut)}
+.meal .what{flex:1;font-weight:700;line-height:1.3}
+.meal small,.fline small{display:block;font-weight:600;color:var(--mut)}
+.tag{flex:none;font-size:13px;font-weight:800;border-radius:10px;padding:4px 9px;background:var(--soft);color:var(--g-text)}
+.freezer{background:light-dark(#dcebfa,#1c3147)!important;color:light-dark(#1d5486,#a5d0f7)!important}
+.thaw{background:light-dark(#dcebfa,#1c3147);color:light-dark(#1d5486,#c3e0fb)}
+.thaw b{font-weight:800}.thaw p{margin:4px 0 0;font-size:15px}
+.fnum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fnum div{border-radius:var(--r-l);padding:14px 16px;background:var(--soft);color:var(--g-text);font-weight:700;font-size:14.5px;line-height:1.3}
+.fnum b{display:block;font-size:38px;font-weight:900;line-height:1.05}
+.fline{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 10px;min-height:54px;font-weight:700;line-height:1.3}
+.fline>span:first-child{flex:1}
+.fline>b{font-weight:800;white-space:nowrap}
+.fline small.soon{color:var(--alert)}
+.step{width:var(--tap);height:var(--tap);border-radius:14px;background:var(--soft);font-weight:800;font-size:20px;flex:none}
+.fstep{display:flex;align-items:flex-start;width:100%;text-align:start;font-weight:600;font-size:15.5px;line-height:1.4;--c:var(--g-text)}
+.fstep .nm{flex:1;padding:12px 6px 12px 0}
+.rules summary{font-weight:800;color:var(--g-text);cursor:pointer}
+.rules p{margin:10px 0 0;font-size:15px}
+.foods button{background:var(--card);min-height:var(--tap)}
+.fset{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:700}
+.fset .opts button{min-height:var(--tap)}
+.fcount{display:flex;align-items:center;gap:14px}
+.need{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700}
+.need+.need{border-top:1px solid var(--line)}
+.need input{width:24px;height:24px;accent-color:var(--g);flex:none;margin:0}
+.need span{flex:1}.need small{font-weight:700;color:var(--mut)}

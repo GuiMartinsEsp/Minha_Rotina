@@ -33,6 +33,8 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   down: 'M6 9l6 6 6-6',
   copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+  prev: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
 };
 /** Ícones e cores que a pessoa pode escolher. */
 export const ICON_CHOICES = ['check', 'nosmoke', 'noalc', 'zen', 'bell', 'study', 'book', 'laptop', 'people', 'chat', 'phone', 'cart', 'home', 'leaf', 'car', 'weight', 'run', 'walk', 'coffee', 'cake', 'gift', 'heart', 'money', 'music', 'box', 'star'];

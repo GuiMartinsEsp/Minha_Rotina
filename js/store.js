@@ -3,10 +3,12 @@
 const KEYS = {
   tasks: 'rotina.tasks', habits: 'rotina.habits', shop: 'rotina.shop', bdays: 'rotina.bdays',
   anchors: 'rotina.anchors', fumo: 'rotina.fumo',
+  foods: 'rotina.foods', foodcfg: 'rotina.foodcfg', mealplans: 'rotina.mealplans', freezer: 'rotina.freezer',
 };
 const DEFAULTS = {
   tasks: [], habits: [], shop: [], bdays: [],
   anchors: { wake: 420, sleep: 1380 }, fumo: { cpd: '', price: '', plan: {}, why: '' },
+  foods: [], mealplans: [], freezer: [], foodcfg: { people: 1, cook: 'dom', meals: ['cafe', 'almoco', 'lanche', 'jantar'] },
 };
 const SAVED_AT = 'rotina.savedAt';
 
@@ -58,7 +60,7 @@ export const removeAll = (collection, ids) => {
 };
 export const remove = (collection, id) => removeAll(collection, [id]);
 
-/** Para os blocos únicos (anchors e fumo). */
+/** Para os blocos únicos (anchors, fumo e foodcfg). */
 export const setBlock = (name, value) => { data[name] = value; commit(name); };
 
 export const snapshot = () => ({ savedAt: savedAt(), ...data });
@@ -66,6 +68,7 @@ export const snapshot = () => ({ savedAt: savedAt(), ...data });
 /** Troca tudo pelos dados vindos da sincronização, sem marcar como edição local. */
 export const adopt = remote => {
   for (const name of Object.keys(KEYS)) {
+    if (!(name in remote)) continue; // gravado por uma versão antiga do app: mantém o que há aqui
     const isList = Array.isArray(DEFAULTS[name]);
     if (isList) data[name] = Array.isArray(remote[name]) ? remote[name] : [];
     else if (remote[name]) data[name] = remote[name];

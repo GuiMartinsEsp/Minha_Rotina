@@ -1,6 +1,6 @@
 # Minha rotina
 
-App pessoal de rotina (PWA): linha do tempo do dia, hábitos, lista de compras, aniversários e feriados nacionais. Abra pelo GitHub Pages e use "Adicionar à Tela de Início" no iPhone.
+App pessoal de rotina (PWA): linha do tempo do dia, hábitos, lista de compras, plano alimentar com marmitas congeladas, aniversários e feriados nacionais. Abra pelo GitHub Pages e use "Adicionar à Tela de Início" no iPhone.
 
 Os dados não ficam neste repositório: cada aparelho sincroniza com um repositório privado separado, usando uma chave de acesso guardada só no aparelho.
 
@@ -8,7 +8,7 @@ Os dados não ficam neste repositório: cada aparelho sincroniza com um reposit�
 
 Não há etapa de build: o navegador carrega os módulos direto.
 
-- `js/domain/`: regras sem tela nem internet (datas, linha do tempo do dia, hábitos, compras, registro rápido). É a parte coberta por testes.
+- `js/domain/`: regras sem tela nem internet (datas, linha do tempo do dia, hábitos, compras, cardápio e congelamento, registro rápido). É a parte coberta por testes.
 - `js/store.js`: os dados no aparelho. As chaves e o formato também são lidos pelos widgets.
 - `js/sync.js` e `js/github-file.js`: sincronização com o repositório privado.
 - `js/ui/`: uma tela ou janela por arquivo.

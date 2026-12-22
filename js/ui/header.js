@@ -1,5 +1,6 @@
-import { addDays, formatDate, longDate, relativeDetail, relativeName, today, weekOf, WEEKDAYS, parseYmd } from '../domain/dates.js';
+import { addDays, formatDate, inlineDate, longDate, relativeDetail, relativeName, today, weekOf, WEEKDAYS, parseYmd } from '../domain/dates.js';
 import { inboxTasks } from '../domain/day-plan.js';
+import { currentWeek, isPlanSaved } from './food-state.js';
 import { data } from '../store.js';
 import { $, onAction } from './dom.js';
 import { onSwipe } from './gestures.js';
@@ -13,6 +14,7 @@ const headings = {
     const inCart = data.shop.filter(x => x.done).length;
     return ['Compras', total ? `${total - inCart} para comprar${inCart ? `, ${inCart} no carrinho` : ''}` : 'Lista vazia'];
   },
+  comida: () => ['Comida', `${isPlanSaved() ? 'Cardápio' : 'Sugestão'} de ${inlineDate(currentWeek())} a ${inlineDate(addDays(currentWeek(), 6))}`],
 };
 
 const dayButton = day => {
