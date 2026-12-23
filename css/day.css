@@ -36,8 +36,6 @@
 .live::before{content:"";position:absolute;z-index:-1;inset:0 0 0 40px;background:var(--card);border-radius:28px;box-shadow:0 0 0 2px var(--c)}
 .live>.rail::before{display:none}
 .live>.tm{color:var(--alert)}
-.anchor .pill{height:46px;background:var(--soft);color:var(--g-text)}
-.anchor .tt{font-size:15.5px;font-weight:700;color:var(--mut)}
 .gap .rail{min-height:48px}
 .gap.past .rail{min-height:18px}
 .gap .rail::before{border-left-style:dashed}

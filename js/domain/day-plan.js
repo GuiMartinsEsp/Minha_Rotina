@@ -18,7 +18,7 @@ export const inboxTasks = tasks => tasks.filter(t => !t.day)
   .sort((a, b) => a.done - b.done || (b.createdAt || 0) - (a.createdAt || 0));
 
 const buildTimeline = (timed, anchors, now) => {
-  const items = [{ kind: 'wake', time: anchors.wake }];
+  const items = [];
   let cursor = anchors.wake;
   let nowPlaced = now == null;
 
@@ -43,7 +43,6 @@ const buildTimeline = (timed, anchors, now) => {
     cursor = Math.max(cursor, endOf(task));
   }
   addGap(anchors.sleep);
-  items.push({ kind: 'sleep', time: anchors.sleep });
   if (!nowPlaced) placeNow();
   return items;
 };

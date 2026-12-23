@@ -7,22 +7,22 @@ const anchors = { wake: 420, sleep: 1380 };
 const task = (start, dur, extra = {}) => ({ id: `${start}`, day: DAY, start, dur, done: false, allDay: false, title: `t${start}`, ...extra });
 const kinds = plan => plan.timeline.map(i => i.kind);
 
-test('dia vazio tem só acordar, espaço livre e dormir', () => {
+test('dia vazio tem só o espaço livre', () => {
   const plan = planDay({ tasks: [], day: DAY, anchors });
-  assert.deepEqual(kinds(plan), ['wake', 'gap', 'sleep']);
+  assert.deepEqual(kinds(plan), ['gap']);
   assert.equal(plan.free, 960);
 });
 test('horários sobrepostos não contam duas vezes', () => {
   const plan = planDay({ tasks: [task(540, 120), task(600, 60)], day: DAY, anchors });
   assert.equal(plan.busy, 120);
-  assert.deepEqual(kinds(plan), ['wake', 'gap', 'task', 'task', 'gap', 'sleep']);
+  assert.deepEqual(kinds(plan), ['gap', 'task', 'task', 'gap']);
 });
 test('o agora divide o espaço livre e deixa só o que resta', () => {
   const plan = planDay({ tasks: [task(540, 60), task(720, 60)], day: DAY, anchors, now: 633 });
-  assert.deepEqual(kinds(plan), ['wake', 'gap', 'task', 'now', 'gap', 'task', 'gap', 'sleep']);
-  const rest = plan.timeline[4];
+  assert.deepEqual(kinds(plan), ['gap', 'task', 'now', 'gap', 'task', 'gap']);
+  const rest = plan.timeline[3];
   assert.deepEqual([rest.time, rest.length], [635, 85]);
-  assert.equal(plan.timeline[1].past, true);
+  assert.equal(plan.timeline[0].past, true);
   assert.equal(plan.next.start, 720);
 });
 test('tarefa acontecendo agora substitui a linha do agora', () => {

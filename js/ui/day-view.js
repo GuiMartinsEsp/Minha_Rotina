@@ -1,14 +1,13 @@
-import { addDays, nowMinutes, toClock, fromClock, today } from '../domain/dates.js';
+import { addDays, nowMinutes, toClock, today } from '../domain/dates.js';
 import { createTask, endOf, overdueTasks, planDay } from '../domain/day-plan.js';
 import { formatDuration } from '../domain/duration.js';
 import { plural } from '../domain/text.js';
 import { ageOn, birthdaysOn, birthdayTitle, holidayOn } from '../domain/calendar.js';
-import { data, find, put, putAll, setBlock } from '../store.js';
+import { data, find, put, putAll } from '../store.js';
 import { $, esc, onAction, progressRing } from './dom.js';
 import { onSwipe } from './gestures.js';
 import { icon } from './icons.js';
 import { checkButton } from './pickers.js';
-import { closeSheet, openSheet } from './sheet.js';
 import { openTask } from './task-sheet.js';
 import { toast } from './toast.js';
 import { goToDay, updateView, view } from './view-state.js';
@@ -66,8 +65,6 @@ const renderAllDay = items => {
 };
 
 /* ---- linha do tempo ---- */
-const anchorRow = (time, iconName, label) => `<div class="row anchor"><div class="tm">${toClock(time)}</div>
-  <div class="rail"><button type="button" class="pill" data-anchor aria-label="Mudar a hora de acordar e dormir">${icon(iconName)}</button></div><div class="body"><span class="tt">${label}</span></div></div>`;
 const gapRow = item => (item.past || view.day < today()
   ? '<div class="row gap past"><div class="tm"></div><div class="rail"></div></div>'
   : `<div class="row gap"><div class="tm"></div><div class="rail"></div><button type="button" data-add="${item.time}" aria-label="Encaixar tarefa às ${toClock(item.time)}">${icon('plus')}${formatDuration(item.length)} livres</button></div>`);
@@ -86,8 +83,6 @@ const taskRow = ({ task: t, live }) => {
     <button type="button" class="body" data-edit="${esc(t.id)}"><span class="tt">${esc(t.title)}</span><small>${meta}</small>${subs}</button>${checkButton('done', t.id, `Concluir ${t.title}`)}</div>`;
 };
 const ROWS = {
-  wake: item => anchorRow(item.time, 'sun', 'Bom dia!'),
-  sleep: item => anchorRow(item.time, 'moon', 'Hora de descansar'),
   gap: gapRow, now: nowRow, task: taskRow,
 };
 
@@ -107,18 +102,6 @@ const bringOverdue = () => {
   putAll('tasks', late.map(t => ({ ...t, day: today() })));
   toast(late.length === 1 ? 'Tarefa trazida para hoje' : `${late.length} tarefas trazidas para hoje`, () => putAll('tasks', late));
 };
-const openAnchors = () => {
-  $('aWake').value = toClock(data.anchors.wake);
-  $('aSleep').value = toClock(data.anchors.sleep);
-  openSheet('anch');
-};
-const saveAnchors = e => {
-  e.preventDefault();
-  const wake = fromClock($('aWake').value), sleep = fromClock($('aSleep').value);
-  if (sleep <= wake) { toast('A hora de dormir precisa ser depois da de acordar'); return; }
-  setBlock('anchors', { wake, sleep });
-  closeSheet('anch');
-};
 const scrollToNow = () => document.querySelector('.row.live, .row.now')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 export const setUpDayView = () => {
@@ -127,11 +110,9 @@ export const setUpDayView = () => {
     done: toggleTask,
     edit: id => openTask(find('tasks', id)),
     add: start => openTask(createTask({ day: view.day, start: +start }), { isNew: true }),
-    anchor: openAnchors,
     toggleAllDay: key => updateView({ [key]: !view[key] }),
     bringLate: bringOverdue,
   });
-  $('anForm').addEventListener('submit', saveAnchors);
   onSwipe($('vRot'), n => goToDay(addDays(view.day, n)));
   $('timeline').addEventListener('animationend', () => { delete document.documentElement.dataset.slide; });
 };

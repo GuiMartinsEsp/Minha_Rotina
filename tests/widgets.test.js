@@ -42,7 +42,7 @@ test('dia inteiro mostra só o que falta fazer', async () => {
 test('programação busca a próxima tarefa em outro dia', async () => {
   const tasks = [task('Longe', '2026-12-31'), task('Perto', '2026-12-25'), task('Feita', '2026-12-23', { done: true }), task('Sem data', null)];
   assert.deepEqual(await render('programacao.js', { now: `${day}T22:48`, tasks }),
-    ['Ter., 22 de Dez', '23:00', 'Hora de descansar', 'Sex., 25 de Dez · 09:00–10:00', 'Perto']);
+    ['Ter., 22 de Dez', 'Sex., 25 de Dez · 09:00–10:00', 'Perto', 'Qui., 31 de Dez · 09:00–10:00', 'Longe']);
   assert.deepEqual(await render('programacao.js', { now: `${day}T23:30`, tasks, family: 'small' }),
     ['Ter., 22 de Dez', '25 Dez 09:00', 'Perto', '31 Dez 09:00', 'Longe']);
 });
@@ -53,8 +53,8 @@ test('programação mostra a próxima tarefa junto com a que está acontecendo',
     ['Ter., 22 de Dez', 'faltam ', 'Agora', 'Amanhã · 06:00–07:00', 'Cedo']);
 });
 
-test('programação de hoje continua igual e ignora o que já foi feito', async () => {
+test('programação de hoje vem primeiro e ignora o que já foi feito', async () => {
   const tasks = [task('Feita', day, { start: 700, done: true }), task('Dentista', day, { start: 840 }), task('Depois', '2026-12-25')];
   assert.deepEqual(await render('programacao.js', { now: `${day}T09:30`, tasks }),
-    ['Ter., 22 de Dez', '14:00–15:00 (1h)', 'Dentista', '23:00', 'Hora de descansar']);
+    ['Ter., 22 de Dez', '14:00–15:00 (1h)', 'Dentista', 'Sex., 25 de Dez · 09:00–10:00', 'Depois']);
 });
