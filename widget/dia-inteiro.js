@@ -1,4 +1,4 @@
-// Widget "Dia inteiro": os itens de dia inteiro de hoje, com o contador de pendentes.
+// Widget "Dia inteiro": os itens de dia inteiro de hoje que ainda não foram feitos.
 // Lê o dados.json do seu repositório privado. Na primeira vez, rode o script dentro do Scriptable para colar sua chave do GitHub.
 
 const OWNER = "GuiMartinsEsp";
@@ -75,8 +75,7 @@ async function build() {
   w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
   const res = await loadData();
   const items = res.data ? res.data.tasks.filter(x => x.day === today && x.allDay) : [];
-  const pend = items.filter(x => !x.done), done = items.filter(x => x.done);
-  const rows = [...pend, ...done];
+  const rows = items.filter(x => !x.done);
 
   const main = w.addStack();
   main.layoutHorizontally();
@@ -89,7 +88,7 @@ async function build() {
   const ic = b.addImage(SFSymbol.named("list.bullet.rectangle.portrait.fill").image);
   ic.imageSize = new Size(20, 20); ic.tintColor = Color.white();
   left.addSpacer();
-  txt(left, String(pend.length), 34, C.ink, "bold");
+  txt(left, String(rows.length), 34, C.ink, "bold");
   txt(left, "Hoje", 17, C.green, "semibold");
 
   if (fam === "small") {
@@ -103,16 +102,16 @@ async function build() {
   const right = main.addStack();
   right.layoutVertically();
   if (res.error) { txt(right, res.error, 13, C.mut, "medium", 4); right.addSpacer(); return w; }
-  if (!rows.length) { txt(right, "Nada de dia inteiro hoje", 15, C.mut, "medium", 2); right.addSpacer(); return w; }
+  if (!rows.length) { txt(right, items.length ? "Tudo feito por hoje" : "Nada de dia inteiro hoje", 15, C.mut, "medium", 2); right.addSpacer(); return w; }
   const max = { medium: 4, large: 12, extraLarge: 16 }[fam] || 4;
   const twoLines = fam !== "medium" || rows.length <= 2;
   for (const x of rows.slice(0, max)) {
     const r = right.addStack();
     r.layoutHorizontally(); r.topAlignContent();
-    const dot = r.addImage(SFSymbol.named(x.done ? "checkmark.circle.fill" : "circle").image);
-    dot.imageSize = new Size(20, 20); dot.tintColor = x.done ? C.green : C.ring;
+    const dot = r.addImage(SFSymbol.named("circle").image);
+    dot.imageSize = new Size(20, 20); dot.tintColor = C.ring;
     r.addSpacer(10);
-    const t = txt(r, x.title || "Sem nome", 15, x.done ? C.mut : C.ink, "medium", twoLines ? 2 : 1);
+    txt(r, x.title || "Sem nome", 15, C.ink, "medium", twoLines ? 2 : 1);
     r.addSpacer();
     right.addSpacer(8);
   }

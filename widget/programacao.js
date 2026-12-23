@@ -1,4 +1,4 @@
-// Widget "Programação": linha do tempo do dia, a partir do que está acontecendo agora.
+// Widget "Programação": o que está acontecendo agora e as próximas tarefas, de hoje ou dos próximos dias.
 // Lê o dados.json do seu repositório privado. Na primeira vez, rode o script dentro do Scriptable para colar sua chave do GitHub.
 
 const OWNER = "GuiMartinsEsp";
@@ -91,19 +91,27 @@ async function build() {
   if (res.error) { txt(w, res.error, 13, C.mut, "medium", 4); w.addSpacer(); return w; }
   const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], MO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
   const dt = new Date();
-  const h = txt(w, `${WD[dt.getDay()]}., ${dt.getDate()} de ${MO[dt.getMonth()]}`, fam === "small" ? 13 : 15, new Color("#9fd26a"), "bold");
+  const longDate = d => `${WD[d.getDay()]}., ${d.getDate()} de ${MO[d.getMonth()]}`;
+  const h = txt(w, longDate(dt), fam === "small" ? 13 : 15, new Color("#9fd26a"), "bold");
   h.textColor = Color.dynamic(new Color("#3f5623"), new Color("#9fd26a"));
   w.addSpacer(fam === "small" ? 6 : 10);
   const data = res.data, sleep = data.anchors?.sleep ?? 1380;
-  const tm = data.tasks.filter(x => x.day === today && !x.allDay && x.start + x.dur > nowMin).sort((a, b) => a.start - b.start);
+  const tm = data.tasks.filter(x => x.day === today && !x.allDay && !x.done && x.start + x.dur > nowMin).sort((a, b) => a.start - b.start);
   const items = tm.map(x => ({ x }));
   if (sleep > nowMin) items.push({ anchor: true, start: sleep });
   const max = { small: 2, medium: 2, large: 5, extraLarge: 8 }[fam] || 5;
+  // depois de hoje entram as tarefas dos próximos dias, com as de dia inteiro no fim de cada dia
+  const later = data.tasks.filter(x => x.day > today && !x.done)
+    .sort((a, b) => a.day.localeCompare(b.day) || !!a.allDay - !!b.allDay || a.start - b.start);
+  items.push(...later.map(x => ({ x })));
   const shown = items.slice(0, max);
+  // o descanso cede o lugar quando, sem isso, nenhuma tarefa futura apareceria
+  const isNext = it => it.x && (it.x.day > today || it.x.start > nowMin);
+  if (shown.length === max && shown[max - 1].anchor && !shown.some(isNext) && later.length) shown[max - 1] = { x: later[0] };
 
   // próxima atualização: quando a primeira tarefa da lista acabar
   const first = shown[0];
-  const nextEnd = first && first.x ? first.x.start + first.x.dur : nowMin + 30;
+  const nextEnd = first && first.x && first.x.day === today ? first.x.start + first.x.dur : nowMin + 30;
   w.refreshAfterDate = new Date(Math.min(Date.now() + 5 * 60 * 1000, at(nextEnd).getTime() + 30000));
 
   if (!shown.length) {
@@ -113,13 +121,20 @@ async function build() {
     w.addSpacer(); return w;
   }
   const small = fam === "small";
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const whenLater = x => {
+    const d = new Date(x.day + "T12:00:00");
+    const day = x.day === ymd(tomorrow) ? "Amanhã" : small ? `${d.getDate()} ${MO[d.getMonth()]}` : longDate(d);
+    if (small) return x.allDay ? day : `${day} ${hm(x.start)}`;
+    return `${day} · ${x.allDay ? "dia inteiro" : `${hm(x.start)}–${hm(x.start + x.dur)}`}`;
+  };
   shown.forEach((it, k) => {
     const r0 = small ? 26 : R;
     if (k) connector(w, small ? 6 : 10, r0);
     const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent();
     const L = r.addStack(); L.size = new Size(r0, r0); L.centerAlignContent();
     if (it.anchor) icon(L, "moon", new Color("#557234"), false, r0);
-    else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.start <= nowMin, r0);
+    else icon(L, it.x.icon, new Color(it.x.color || "#557234"), it.x.day === today && it.x.start <= nowMin, r0);
     r.addSpacer(small ? 8 : 10);
     const col = r.addStack(); col.layoutVertically();
     col.size = new Size(small ? 96 : 268, 0);
@@ -127,13 +142,14 @@ async function build() {
       txt(col, hm(it.start), small ? 12 : 13, C.mut, "medium");
       txt(col, small ? "Descansar" : "Hora de descansar", small ? 14 : 16, C.ink, "bold");
     } else {
-      const x = it.x, live = x.start <= nowMin;
+      const x = it.x, live = x.day === today && x.start <= nowMin;
       if (live) {
         const line = col.addStack(); line.centerAlignContent(); line.size = new Size(small ? 96 : 268, 0);
         txt(line, "faltam ", 13, C.mut, "medium");
         const d = line.addDate(at(x.start + x.dur)); d.applyTimerStyle();
         d.font = Font.mediumRoundedSystemFont(13); d.textColor = C.mut;
-      } else txt(col, `${hm(x.start)}–${hm(x.start + x.dur)}${small ? "" : ` (${fdur(x.dur)})`}`, 13, C.mut, "medium");
+      } else if (x.day > today) txt(col, whenLater(x), small ? 12 : 13, C.mut, "medium");
+      else txt(col, `${hm(x.start)}–${hm(x.start + x.dur)}${small ? "" : ` (${fdur(x.dur)})`}`, 13, C.mut, "medium");
       txt(col, x.title || "Sem nome", small ? 14 : 16, C.ink, "bold", small && shown.length === 1 ? 3 : 1);
     }
     r.addSpacer();
