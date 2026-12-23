@@ -3,7 +3,8 @@
 
 const OWNER = "GuiMartinsEsp";
 const REPO = "Minha_Rotina_data";
-const APP_URL = "https://guimartinsesp.github.io/Minha_Rotina/";
+// Link https abre o navegador; só o atalho "Abrir Rotina" (app Atalhos, webapp://guimartinsesp.github.io/Minha_Rotina/) abre o app instalado.
+const APP_URL = "shortcuts://run-shortcut?name=Abrir%20Rotina";
 const KEY = "minha-rotina-token";
 
 const pad = n => String(n).padStart(2, "0");
