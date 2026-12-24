@@ -57,5 +57,5 @@ h2{font-size:15px;font-weight:800;color:var(--mut);margin:24px 0 8px}
 
 .toast{position:fixed;inset:auto auto calc(var(--dock) + 10px) 50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:min(440px,calc(100% - 32px));background:light-dark(#26301f,#e8eee0);color:light-dark(#fff,#1b2414);border-radius:16px;padding:6px 16px;min-height:48px;font-weight:700;font-size:15px;line-height:1.3;box-shadow:0 8px 24px rgb(15 25 8/.3)}
 .toast:popover-open{display:flex;gap:14px;align-items:center}
-.toast button{color:light-dark(#b7e08a,#3f5623);font-weight:800;min-height:var(--tap)}
+.toast button{flex:none;color:light-dark(#b7e08a,#3f5623);font-weight:800;min-height:var(--tap)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

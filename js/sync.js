@@ -1,5 +1,5 @@
 // Sincronização: vale a versão com o savedAt mais novo; sem internet, tenta de novo depois.
-import { adopt, onLocalEdit, readLocal, savedAt, snapshot, writeLocal } from './store.js';
+import { adopt, adoptNew, onLocalEdit, readLocal, savedAt, snapshot, writeLocal } from './store.js';
 import { checkAccess, readFile, writeFile } from './github-file.js';
 
 const CONFIG_KEY = 'rotina.sync.cfg';
@@ -69,6 +69,7 @@ async function pull() {
   try {
     const remote = await readFile(sync.config);
     sync.sha = remote.sha;
+    if (remote.data) adoptNew(remote.data);
     const theirs = remote.data ? remote.data.savedAt || 0 : -1;
     const mine = savedAt();
     if (remote.data && (!base() || theirs > mine)) {

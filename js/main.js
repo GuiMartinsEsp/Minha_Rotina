@@ -11,6 +11,7 @@ import { renderHabits, setUpHabitsView } from './ui/habits-view.js';
 import { renderHeader, setUpHeader } from './ui/header.js';
 import { renderInbox, setUpInbox } from './ui/inbox-sheet.js';
 import { setUpItemSheet } from './ui/item-sheet.js';
+import { renderRecipes, setUpRecipes } from './ui/recipes-view.js';
 import { renderSearch, setUpSearch } from './ui/search-sheet.js';
 import { setUpSheets } from './ui/sheet.js';
 import { renderShopping, setUpShoppingView } from './ui/shopping-view.js';
@@ -19,7 +20,7 @@ import { setUpSync } from './ui/sync-sheet.js';
 import { setUpTaskSheet } from './ui/task-sheet.js';
 import { onViewChange, updateView, view } from './ui/view-state.js';
 
-const SCREENS = { rotina: 'vRot', habitos: 'vHab', compras: 'vShop', comida: 'vFood' };
+const SCREENS = { rotina: 'vRot', habitos: 'vHab', compras: 'vShop', nutri: 'vFood' };
 const MINUTE = 60000;
 
 const render = () => {
@@ -31,6 +32,7 @@ const render = () => {
   renderSmoking();
   renderShopping();
   renderFood();
+  renderRecipes();
   renderInbox();
   renderSearch();
 };
@@ -46,7 +48,7 @@ const followClock = () => {
 };
 
 [setUpSheets, setUpHeader, setUpDayView, setUpTaskSheet, setUpInbox, setUpSearch, setUpHabitsView, setUpHabitSheet,
-  setUpSmokingView, setUpShoppingView, setUpItemSheet, setUpFoodView, setUpFoodSheets, setUpDock].forEach(setUp => setUp());
+  setUpSmokingView, setUpShoppingView, setUpItemSheet, setUpFoodView, setUpFoodSheets, setUpRecipes, setUpDock].forEach(setUp => setUp());
 onDataChange(render);
 onViewChange(render);
 render();

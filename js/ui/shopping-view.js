@@ -3,6 +3,7 @@ import { byName, plural } from '../domain/text.js';
 import { data, find, put, putAll, removeAll } from '../store.js';
 import { $, esc, onAction } from './dom.js';
 import { icon } from './icons.js';
+import { openMealShopping } from './food-sheets.js';
 import { openItem } from './item-sheet.js';
 import { checkButton } from './pickers.js';
 import { toast } from './toast.js';
@@ -15,7 +16,8 @@ export const renderShopping = () => {
   const pending = data.shop.filter(x => !x.done);
   const inCart = data.shop.filter(x => x.done).sort(byName);
   const copy = `<button type="button" class="link" data-copy-list>${icon('copy')}Copiar lista</button>`;
-  const empty = `<div class="blank">${icon('cart')}<b>Sua lista está vazia</b><p>Escreva aqui embaixo o que falta, tudo de uma vez se quiser: "2 kg de arroz, leite, banana". Cada item vai para a categoria certa.</p></div>`;
+  const empty = `<div class="blank">${icon('cart')}<b>Sua lista está vazia</b><p>Escreva aqui embaixo o que falta, tudo de uma vez se quiser: "2 kg de arroz, leite, banana". Cada item vai para a categoria certa.</p></div>
+    <button type="button" class="wide" data-shop-plan>Montar com o cardápio da semana</button>`;
   $('shList').innerHTML = (data.shop.length ? '' : empty)
     + groupByCategory(pending).map((g, i) => group(g.name, g.items, i ? '' : copy)).join('')
     + (inCart.length ? group('No carrinho', inCart, '<button type="button" class="link" data-clear-cart>Limpar</button>') : '');
@@ -45,4 +47,5 @@ export const setUpShoppingView = () => onAction($('vShop'), {
   editItem: id => openItem(find('shop', id)),
   copyList,
   clearCart,
+  shopPlan: openMealShopping,
 });

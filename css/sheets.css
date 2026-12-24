@@ -10,7 +10,7 @@ dialog[open]{animation:rise .22s ease-out}
 .shh h3{flex:1;margin:0;font-size:21px;font-weight:900}
 .x{width:var(--tap);height:var(--tap);border-radius:15px;background:var(--soft);display:grid;place-items:center}
 .lbl{font-size:14px;font-weight:700;color:var(--mut);margin-bottom:6px;display:block}
-:is(input[type=text],input[type=password],input[type=date],input[type=time],textarea){-webkit-appearance:none;appearance:none;display:block;width:100%;font:600 16px var(--font);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;text-align:start}
+:is(input[type=text],input[type=search],input[type=password],input[type=date],input[type=time],textarea){-webkit-appearance:none;appearance:none;display:block;width:100%;font:600 16px var(--font);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;text-align:start}
 ::placeholder{color:var(--mut);opacity:.8}
 input::-webkit-date-and-time-value{text-align:start}
 #fTitle,#hName{font-size:18px;font-weight:700;min-height:54px}

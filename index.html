@@ -60,8 +60,12 @@
 <section class="wrap screen" id="vShop" hidden><div id="shList"></div></section>
 
 <section class="wrap screen" id="vFood" hidden>
- <div class="seg three" id="fdSeg" role="tablist" aria-label="Comida"><button type="button" role="tab" data-food-tab="semana">Semana</button><button type="button" role="tab" data-food-tab="congelar">Congelar</button><button type="button" role="tab" data-food-tab="ingredientes">Ingredientes</button></div>
+ <div class="seg three" id="fdSeg" role="tablist" aria-label="Nutri"><button type="button" role="tab" data-food-tab="cardapio">Cardápio</button><button type="button" role="tab" data-food-tab="receitas">Receitas</button><button type="button" role="tab" data-food-tab="preparo">Preparo</button></div>
  <div id="fdMain"></div>
+ <div id="rcBook" hidden>
+  <div id="rcFind"><input type="search" id="rcQ" placeholder="Buscar por nome ou ingrediente" aria-label="Buscar receita" autocomplete="off" enterkeyhint="search"><div class="opts scroll" id="rcTypes"></div></div>
+  <div id="rcList"></div>
+ </div>
 </section>
 
 <div class="dock"><div>
@@ -74,7 +78,7 @@
   <button type="button" role="tab" data-tab="rotina" aria-selected="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01"/></svg>Rotina</button>
   <button type="button" role="tab" data-tab="habitos" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Hábitos</button>
   <button type="button" role="tab" data-tab="compras" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2 M9 20h.01 M17 20h.01"/></svg>Compras</button>
-  <button type="button" role="tab" data-tab="comida" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z M2.5 12.5H5 M19 12.5h2.5 M4 7h16 M10.5 4.5h3"/></svg>Comida</button>
+  <button type="button" role="tab" data-tab="nutri" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-1.5-1.3-7-1.5-7 4.5 0 4 2.5 8 5 8 1 0 1.2-.5 2-.5s1 .5 2 .5c2.5 0 5-4 5-8 0-6-5.5-5.8-7-4.5z M12 8c0-2.2 1-3.8 3-4.5"/></svg>Nutri</button>
  </nav>
 </div></div>
 <div class="toast" id="toast" popover="manual" role="status"></div>
@@ -147,6 +151,7 @@
 <dialog id="mealDlg" aria-labelledby="mdT">
  <form class="sh" id="mdForm" method="dialog">
   <div class="shh"><h3 id="mdT">Refeição</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="mdRecipeBox"><span class="lbl">Receitas</span><input type="search" id="mdFind" placeholder="Buscar receita" aria-label="Buscar receita" autocomplete="off"><div class="opts" id="mdRecipes"></div><p class="empty" id="mdMore"></p></div>
   <label><span class="lbl">Outra coisa (sai das marmitas e das compras)</span><input type="text" id="mdCustom" placeholder="Ex.: almoço na mãe" autocomplete="off"></label>
   <div class="stack" id="mdParts"></div>
   <div class="acts"><button type="submit" class="ok">Salvar</button></div>
@@ -167,9 +172,44 @@
 <dialog id="mealShopDlg" aria-labelledby="msT">
  <form class="sh" id="msForm" method="dialog">
   <div class="shh"><h3 id="msT">O que falta comprar?</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="empty">Desmarque o que você já tem em casa.</p>
+  <p class="empty">É o que o cardápio da semana pede. Desmarque o que já tem em casa e, no fim da lista, marque os temperos que acabaram.</p>
   <div id="msList"></div>
   <div class="acts"><button type="submit" class="ok">Pôr em Compras</button></div>
+ </form>
+</dialog>
+
+<dialog id="recDlg" aria-labelledby="rvT" data-light>
+ <div class="sh">
+  <div class="shh"><h3 id="rvT">Receita</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rmeta" id="rvMeta"></div>
+  <div id="rvItemsBox"><div class="fset"><h4>Ingredientes</h4><span class="fcount"><button type="button" class="step" data-portions="-1" aria-label="Menos">−</button><b id="rvN"></b><button type="button" class="step" data-portions="1" aria-label="Mais">+</button></span></div><ul class="ritems" id="rvItems"></ul></div>
+  <div id="rvStepsBox"><h4>Preparo</h4><ol class="rsteps" id="rvSteps"></ol></div>
+  <p class="empty" id="rvNotes"></p>
+  <div class="acts"><button type="button" class="ok" id="rvPlan">Pôr no cardápio</button><button type="button" class="sec" id="rvEdit">Editar</button></div>
+ </div>
+</dialog>
+
+<dialog id="recPlanDlg" aria-labelledby="rpT">
+ <form class="sh" id="rpForm" method="dialog">
+  <div class="shh"><h3 id="rpT">Pôr no cardápio</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div><span class="lbl">Dia</span><div class="opts" id="rpDays"></div></div>
+  <div><span class="lbl">Refeição</span><div class="opts" id="rpMeals"></div></div>
+  <div class="acts"><button type="submit" class="ok">Pôr no cardápio</button></div>
+ </form>
+</dialog>
+
+<dialog id="recEditDlg" aria-labelledby="reT">
+ <form class="sh" id="reForm" method="dialog">
+  <div class="shh"><h3 id="reT">Nova receita</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label><span class="lbl">Nome</span><input type="text" id="reName" autocomplete="off"></label>
+  <div><span class="lbl">Tipo</span><div class="opts" id="reType"></div></div>
+  <div class="two"><label><span class="lbl">Rende (porções)</span><input type="text" inputmode="numeric" id="reServes" autocomplete="off"></label><label><span class="lbl">Tempo (min)</span><input type="text" inputmode="numeric" id="reMinutes" autocomplete="off"></label></div>
+  <label><span class="lbl">Ingredientes, um por linha</span><textarea id="reItems" rows="7" placeholder="500 g de frango&#10;2 colheres de sopa de azeite&#10;Sal a gosto"></textarea></label>
+  <label><span class="lbl">Preparo, um passo por linha</span><textarea id="reSteps" rows="6"></textarea></label>
+  <label><span class="lbl">Link do post</span><input type="text" inputmode="url" id="reLink" placeholder="https://www.instagram.com/…" autocapitalize="off" autocomplete="off"></label>
+  <label><span class="lbl">Observações</span><textarea id="reNotes"></textarea></label>
+  <label class="tog"><span>Congela bem</span><input type="checkbox" role="switch" id="reFreezes"></label>
+  <div class="acts"><button type="submit" class="ok">Salvar receita</button><button type="button" class="del" id="reDel">Excluir</button></div>
  </form>
 </dialog>
 

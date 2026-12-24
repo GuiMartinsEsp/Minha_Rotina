@@ -1,7 +1,9 @@
 import { addDays, formatDate, inlineDate, longDate, relativeDetail, relativeName, today, weekOf, WEEKDAYS, parseYmd } from '../domain/dates.js';
 import { birthdaysOn, birthdayTitle } from '../domain/calendar.js';
 import { inboxTasks } from '../domain/day-plan.js';
-import { currentWeek, isPlanSaved } from './food-state.js';
+import { cookingDay } from '../domain/meals.js';
+import { currentDay, currentWeek, goToMealDay, settings } from './food-state.js';
+import { plural } from '../domain/text.js';
 import { data } from '../store.js';
 import { $, esc, onAction } from './dom.js';
 import { onSwipe } from './gestures.js';
@@ -15,45 +17,60 @@ const headings = {
     const inCart = data.shop.filter(x => x.done).length;
     return ['Compras', total ? `${total - inCart} para comprar${inCart ? `, ${inCart} no carrinho` : ''}` : 'Lista vazia'];
   },
-  comida: () => ['Comida', `${isPlanSaved() ? 'Cardápio' : 'Sugestão'} de ${inlineDate(currentWeek())} a ${inlineDate(addDays(currentWeek(), 6))}`],
+  nutri: () => ['Nutri', {
+    cardapio: () => `${relativeName(currentDay())}, ${relativeDetail(currentDay()).replace(/^\S+, /, '')}`,
+    receitas: () => plural(data.recipes.length, 'receita guardada', 'receitas guardadas'),
+    preparo: () => `Cozinhar ${inlineDate(cookingDay(currentWeek(), settings()))}`,
+    ajustes: () => 'Ingredientes e ajustes',
+  }[view.foodTab]()],
+};
+
+/** As abas com a faixa de dias no topo: de qual dia é e para onde ela leva. */
+const strip = () => {
+  if (view.tab === 'rotina') return { day: view.day, go: goToDay };
+  return view.tab === 'nutri' && view.foodTab === 'cardapio' ? { day: currentDay(), go: goToMealDay } : null;
 };
 
 const dayButton = day => {
-  const pending = data.tasks.filter(t => t.day === day && !t.done);
-  const birthdays = birthdaysOn(data.bdays, day);
+  const isRoutine = view.tab === 'rotina'; // bolinhas de tarefa e aniversário só na Rotina
+  const pending = isRoutine ? data.tasks.filter(t => t.day === day && !t.done) : [];
+  const birthdays = isRoutine ? birthdaysOn(data.bdays, day) : [];
   // aniversário por último, para ficar por cima quando as bolinhas se sobrepõem
   const dots = pending.map(t => `<i style="--c:${esc(t.color)}"></i>`).join('') + '<i class="bd"></i>'.repeat(birthdays.length);
-  const selected = day === view.day;
+  const selected = day === strip().day;
   const label = longDate(day) + (pending.length ? ', com pendências' : '') + birthdays.map(b => `, ${birthdayTitle(b)}`).join('');
   return `<button type="button" class="d${selected ? ' sel' : ''}${day === today() ? ' tod' : ''}" data-day="${day}" aria-label="${esc(label)}"${selected ? ' aria-current="date"' : ''}>
-    <span>${WEEKDAYS[parseYmd(day).getDay()]}</span><b>${parseYmd(day).getDate()}</b><span class="evs">${dots}</span></button>`;
+    <span>${WEEKDAYS[parseYmd(day).getDay()]}</span><b>${parseYmd(day).getDate()}</b>${isRoutine ? `<span class="evs">${dots}</span>` : ''}</button>`;
 };
 
 export const renderHeader = () => {
   const isRoutine = view.tab === 'rotina';
   const [title, subtitle] = headings[view.tab]();
-  const canReturn = isRoutine && view.day !== today();
+  const days = strip();
+  const canReturn = !!days && days.day !== today();
   $('title').textContent = title;
   $('title').disabled = !canReturn;
   if (canReturn) $('title').setAttribute('aria-label', `${title}, voltar para hoje`); else $('title').removeAttribute('aria-label');
   $('subtitle').textContent = subtitle;
-  for (const id of ['weekBar', 'btnSearch', 'btnInbox']) $(id).hidden = !isRoutine;
+  for (const id of ['btnSearch', 'btnInbox']) $(id).hidden = !isRoutine;
+  $('weekBar').hidden = !days;
   $('btnToday').hidden = !canReturn;
+  if (!days) return;
+  $('days').innerHTML = weekOf(days.day).map(dayButton).join('');
+  $('weekBar').setAttribute('aria-label', `Semana de ${formatDate(weekOf(days.day)[0], { day: 'numeric', month: 'long' })}`);
   if (!isRoutine) return;
-  $('days').innerHTML = weekOf(view.day).map(dayButton).join('');
-  $('weekBar').setAttribute('aria-label', `Semana de ${formatDate(weekOf(view.day)[0], { day: 'numeric', month: 'long' })}`);
   const waiting = inboxTasks(data.tasks).filter(t => !t.done).length;
   $('inboxN').hidden = !waiting;
   $('inboxN').textContent = waiting;
 };
 
 export const setUpHeader = () => {
-  const moveWeek = n => goToDay(addDays(view.day, 7 * n));
-  onAction($('days'), { day: day => goToDay(day) });
+  const moveWeek = n => strip().go(addDays(strip().day, 7 * n));
+  onAction($('days'), { day: day => strip().go(day) });
   $('prevW').onclick = () => moveWeek(-1);
   $('nextW').onclick = () => moveWeek(1);
-  $('btnToday').onclick = () => goToDay(today());
+  $('btnToday').onclick = () => strip().go(today());
   // o nome e a data inteiros servem de botão
-  $('heading').onclick = () => { if (!$('title').disabled) goToDay(today()); };
+  $('heading').onclick = () => { if (!$('title').disabled) strip().go(today()); };
   onSwipe($('weekBar'), moveWeek);
 };

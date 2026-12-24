@@ -2,6 +2,7 @@
 // Nada aqui lê a tela nem o armazenamento: tudo recebe os ingredientes, o cardápio e as preferências.
 import { addDays, mondayOf, parseYmd } from './dates.js';
 import { guessCategory } from './groceries.js';
+import { isComplete, pluralUnit, shoppingNames, typeForMeal, typeOf } from './recipes.js';
 import { fold } from './text.js';
 
 export const GROUPS = [
@@ -116,10 +117,13 @@ export const joinNames = foods => foods.map((x, i) => (i ? lower(x.name) : x.nam
 export const partsOf = (meal, index) => (meal.parts || []).map(id => index.get(id)).filter(Boolean);
 export const mealTitle = (meal, index) => meal.custom || joinNames(partsOf(meal, index)) || 'Escolher';
 
-/** Sugestão da semana: poucas receitas repetidas, para cozinhar uma vez só. Cada semana começa em ingredientes diferentes. */
-export const suggestWeek = (week, foods, settings) => {
+// Receitas da semana, por refeição: { dia da semana: número da receita }. O prato do jantar volta no almoço seguinte.
+const RECIPE_DAYS = { jantar: { 0: 0, 2: 1, 4: 2 }, almoco: { 1: 0, 3: 1, 5: 2 }, cafe: { 2: 0, 6: 1 }, lanche: { 3: 0, 5: 1 } };
+const RECIPES_PER_WEEK = { prato: 3, cafe: 2, lanche: 2 };
+/** Sugestão da semana: algumas receitas guardadas e, no resto, poucos pratos repetidos, para cozinhar uma vez só. Cada semana, e cada `turn` da mesma semana, começa em outro ponto. */
+export const suggestWeek = (week, foods, settings, recipes = [], turn = 0) => {
   const chosen = foods.filter(x => x.on);
-  const shift = Math.round(daysBetween(FIRST_WEEK, week) / 7);
+  const shift = Math.round(daysBetween(FIRST_WEEK, week) / 7) + turn;
   const group = key => chosen.filter(x => x.group === key);
   const rotate = (list, max) => list.map((_, i) => list[(((i + shift) % list.length) + list.length) % list.length]).slice(0, max);
   const at = (list, i) => list[i % list.length]?.id;
@@ -133,6 +137,13 @@ export const suggestWeek = (week, foods, settings) => {
   const otherCarbs = rotate(carbs.filter(x => x !== rice), 2);
   const [salads, fruits, breakfast] = ['sal', 'fruta', 'cafe'].map(group);
 
+  const recipeFor = (meal, day) => {
+    const type = typeForMeal(meal);
+    const list = recipes.filter(x => typeOf(x) === type && isComplete(x));
+    const number = RECIPE_DAYS[meal][day];
+    return number < list.length ? list[(((shift * RECIPES_PER_WEEK[type] + number) % list.length) + list.length) % list.length] : null;
+  };
+
   const meals = Array.from({ length: 7 }, (_, i) => {
     const bean = at(beans, i > 3 ? 1 : 0);
     const cookedFresh = freshProteins.length > 0 && (i === 2 || i === 5 || !batchProteins.length);
@@ -143,9 +154,12 @@ export const suggestWeek = (week, foods, settings) => {
       lanche: [at(fruits, i + 1), at(breakfast, i * 2 + 2)],
       jantar: [cookedFresh ? at(freshProteins, i) : at(batchProteins, i + 1), dinnerCarb, dinnerCarb === rice?.id ? bean : null, at(vegetables, i + 1)],
     };
-    return MEALS.map(([meal]) => ({ day: addDays(week, i), meal, serves: settings.people, parts: [...new Set(parts[meal].filter(Boolean))] }));
+    return MEALS.map(([meal]) => {
+      const recipe = recipeFor(meal, i);
+      return { day: addDays(week, i), meal, serves: settings.people, parts: recipe ? [recipe.id] : [...new Set(parts[meal].filter(Boolean))] };
+    });
   }).flat();
-  return { id: week, week, meals, done: {}, createdAt: Date.now() };
+  return { id: week, week, meals, turn, done: {}, createdAt: Date.now() };
 };
 /** Sem cardápio salvo para agora, o app já abre na semana que vem. */
 export const defaultWeek = (plans, today) => {
@@ -160,6 +174,14 @@ export const storageFor = (day, week, settings) => (daysBetween(cookingDay(week,
 export const batchParts = (meal, index, settings) =>
   (meal.custom || !isMainMeal(meal.meal) || !settings.meals.includes(meal.meal) ? [] : partsOf(meal, index).filter(x => x.freezes));
 
+const MEAL_WORDS = { cafe: 'cafe', almoco: 'almoco', lanche: 'lanche', jantar: 'jantar', janta: 'jantar' };
+/** "jantar omelete" ou "café da manhã: tapioca" vira a refeição e o prato; sem a refeição no começo, null. */
+export const parseMealEntry = text => {
+  const m = /^(\S+?):?\s+(?:da manhã:?\s+)?(.+)$/i.exec(text.trim());
+  const meal = m && MEAL_WORDS[fold(m[1])];
+  return meal ? { meal, what: m[2].replace(/^./, c => c.toUpperCase()) } : null;
+};
+
 const countFoods = foods => {
   const totals = new Map();
   for (const food of foods) totals.set(food.id, { food, times: (totals.get(food.id)?.times || 0) + 1 });
@@ -168,11 +190,11 @@ const countFoods = foods => {
 export const formatQty = (amount, unit) => {
   if (!amount) return '';
   if (unit === 'g' || unit === 'ml') {
-    if (amount < 1000) return `${Math.ceil(amount / 50) * 50} ${unit}`;
+    if (amount < 1000) return `${amount < 50 ? Math.ceil(amount) : Math.ceil(amount / 50) * 50} ${unit}`;
     return `${(Math.ceil(amount / 100) / 10).toLocaleString('pt-BR')} ${unit === 'g' ? 'kg' : 'litros'}`;
   }
   const n = Math.ceil(amount - 1e-9);
-  return `${n} ${n > 1 ? { lata: 'latas', pote: 'potes', pé: 'pés' }[unit] || unit : unit}`;
+  return `${n} ${pluralUnit(unit, n)}`;
 };
 const totalQty = ({ food, times }, people) => formatQty((food.qty || 0) * times * people, food.unit);
 
@@ -208,6 +230,7 @@ export const cookingSteps = batch => {
   const soak = group('leg').filter(x => /feijao|grao/.test(fold(x.name)));
   const vegetables = group('verd');
   return [
+    group('receita').length && ['receita', `Receitas: ${joinNames(group('receita'))}. Abra cada uma em Receitas.`],
     soak.length && ['molho', `Na véspera: ponha ${soak.map(x => lower(x.name)).join(' e ')} de molho.`],
     ...[['leg', 'Feijões e grãos'], ['prot', 'Carnes e proteínas'], ['carb', 'Acompanhamentos']]
       .map(([key, name]) => group(key).length && [key, `${name}: ${describeCooking(group(key))}.`]),
@@ -218,10 +241,36 @@ export const cookingSteps = batch => {
 };
 
 /* ---- compras ---- */
-export const shoppingFor = (plan, index, settings) => countFoods(plan.meals
-  .filter(m => !m.custom && settings.meals.includes(m.meal))
-  .flatMap(m => partsOf(m, index)))
-  .map(x => ({ name: x.food.name, qty: totalQty(x, settings.people), cat: x.food.cat || guessCategory(x.food.name) }));
+const PANTRY_UNITS = /^(?:colher|pitada|punhado|fio|dose|raminho|ramo|folha)/; // ninguém compra "2 colheres de azeite": vai só o nome
+const LARGE_UNITS = { kg: ['g', 1000], l: ['ml', 1000] };
+/** O que a semana pede: a receita abre em ingredientes, ajustados para quem vai comer. Sem rendimento informado, conta uma receita só. */
+const needsOf = (foods, people) => {
+  const wholeRecipes = new Set();
+  return foods.flatMap(food => {
+    const { recipe } = food;
+    if (!recipe) return { name: food.name, qty: (food.qty || 0) * people, unit: food.unit, cat: food.cat };
+    if (!recipe.serves && wholeRecipes.has(recipe.id)) return [];
+    wholeRecipes.add(recipe.id);
+    const times = recipe.serves ? people / recipe.serves : 1;
+    return (recipe.items || []).flatMap(({ name, qty, unit }) => shoppingNames(name, qty)
+      .map(item => ({ name: item, qty: (qty || 0) * times, unit, cat: guessCategory(item) })));
+  });
+};
+const singular = name => fold(name).split(/\s+/).map(w => w.replace(/[oa]es$/, 'ao').replace(/s$/, '')).join(' ');
+
+export const shoppingFor = (plan, index, settings) => {
+  const needs = new Map();
+  const wanted = plan.meals.filter(m => !m.custom && settings.meals.includes(m.meal)).flatMap(m => partsOf(m, index));
+  for (const { name, qty, unit, cat } of needsOf(wanted, settings.people)) {
+    const key = singular(name);
+    const need = needs.get(key) || { name, cat: cat || guessCategory(name), totals: new Map() };
+    needs.set(key, need);
+    if (!qty || PANTRY_UNITS.test(unit)) continue;
+    const [base, factor] = LARGE_UNITS[unit] || [unit || 'un', 1];
+    need.totals.set(base, (need.totals.get(base) || 0) + qty * factor);
+  }
+  return [...needs.values()].map(({ name, cat, totals }) => ({ name, qty: [...totals].map(([unit, amount]) => formatQty(amount, unit)).join(' + '), cat }));
+};
 
 const FROM_PLAN = 'comida';
 /** Junta com a lista atual: atualiza o que veio do plano e não mexe no que a pessoa escreveu. */

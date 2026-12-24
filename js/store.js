@@ -3,12 +3,12 @@
 const KEYS = {
   tasks: 'rotina.tasks', habits: 'rotina.habits', shop: 'rotina.shop', bdays: 'rotina.bdays',
   anchors: 'rotina.anchors', fumo: 'rotina.fumo',
-  foods: 'rotina.foods', foodcfg: 'rotina.foodcfg', mealplans: 'rotina.mealplans', freezer: 'rotina.freezer',
+  recipes: 'rotina.recipes', foods: 'rotina.foods', foodcfg: 'rotina.foodcfg', mealplans: 'rotina.mealplans', freezer: 'rotina.freezer',
 };
 const DEFAULTS = {
   tasks: [], habits: [], shop: [], bdays: [],
   anchors: { wake: 420, sleep: 1380 }, fumo: { cpd: '', price: '', plan: {}, why: '' },
-  foods: [], mealplans: [], freezer: [], foodcfg: { people: 1, cook: 'dom', meals: ['cafe', 'almoco', 'lanche', 'jantar'] },
+  recipes: [], foods: [], mealplans: [], freezer: [], foodcfg: { people: 1, cook: 'dom', meals: ['cafe', 'almoco', 'lanche', 'jantar'] },
 };
 const SAVED_AT = 'rotina.savedAt';
 
@@ -64,6 +64,15 @@ export const remove = (collection, id) => removeAll(collection, [id]);
 export const setBlock = (name, value) => { data[name] = value; commit(name); };
 
 export const snapshot = () => ({ savedAt: savedAt(), ...data });
+
+// Coleções que este aparelho nunca gravou, porque a versão anterior do app não as conhecia.
+const neverSaved = Object.keys(KEYS).filter(name => localStorage.getItem(KEYS[name]) === null);
+/** Traz só essas coleções, mesmo quando o resto já está em dia: a versão antiga leu o arquivo e as ignorou. */
+export const adoptNew = remote => {
+  const names = neverSaved.splice(0).filter(name => name in remote && localStorage.getItem(KEYS[name]) === null);
+  names.forEach(name => { data[name] = remote[name]; writeLocal(KEYS[name], data[name]); });
+  if (names.length) notify(changeListeners);
+};
 
 /** Troca tudo pelos dados vindos da sincronização, sem marcar como edição local. */
 export const adopt = remote => {

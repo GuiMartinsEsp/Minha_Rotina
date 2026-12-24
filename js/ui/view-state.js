@@ -1,7 +1,7 @@
 // O que está na tela agora (não é sincronizado): aba, dia escolhido e seções abertas.
 import { today } from '../domain/dates.js';
 
-const TABS = ['rotina', 'habitos', 'compras', 'comida'];
+const TABS = ['rotina', 'habitos', 'compras', 'nutri'];
 const HABITS_TAB_KEY = 'ui.hseg';
 const tabFromHash = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'rotina');
 
@@ -10,8 +10,8 @@ export const view = {
   day: today(),
   allDayOpen: false,
   allDayDoneOpen: false,
-  foodTab: 'semana',
-  foodWeek: null, // null: a semana que o app sugere
+  foodTab: 'cardapio',
+  foodDay: null, // null: o dia que o app sugere
   habitsTab: localStorage.getItem(HABITS_TAB_KEY) === 'fumo' ? 'fumo' : 'lista',
 };
 
