@@ -33,7 +33,7 @@
 .body small b{color:var(--alert);font-weight:800}
 .task.done .pill{background:color-mix(in srgb,var(--c) 50%,var(--bg))}
 .live{margin:4px 0;isolation:isolate}
-.live::before{content:"";position:absolute;z-index:-1;inset:0 0 0 40px;background:var(--card);border-radius:28px;box-shadow:0 0 0 2px var(--c)}
+.live::before{content:"";position:absolute;z-index:-1;inset:0 0 0 40px;background:var(--card);border-radius:28px;box-shadow:0 0 0 2px var(--c-edge,var(--c))}
 .live>.rail::before{display:none}
 .live>.tm{color:var(--alert)}
 .gap .rail{min-height:48px}

@@ -20,12 +20,12 @@ textarea{min-height:76px;resize:vertical}
 /* linhas que correm para o lado, para o formulário caber na tela */
 .scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:4px 18px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.swatch{width:40px;height:40px;background:var(--c);display:grid;place-items:center;color:#fff}
+.swatch{width:40px;height:40px;background:var(--c);display:grid;place-items:center;color:var(--c-ink,#fff);box-shadow:inset 0 0 0 1.5px var(--c-edge,transparent)}
 .opts .swatch{background:var(--c);padding:0;border-radius:50%;min-height:40px}
-.swatch[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--card),0 0 0 5px var(--c)}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--card),0 0 0 5px var(--c-edge,var(--c))}
 .icons{display:grid;grid-auto-flow:column;grid-template-rows:44px 44px;grid-auto-columns:44px;gap:6px}
 .icons button{border-radius:13px;display:grid;place-items:center;background:var(--bg)}
-.icons button[aria-pressed=true]{background:var(--c,var(--g));color:#fff}
+.icons button[aria-pressed=true]{background:var(--c,var(--g));color:var(--c-ink,#fff);box-shadow:inset 0 0 0 1.5px var(--c-edge,transparent)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;min-height:var(--tap);margin:-8px 0}
 .tog input{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:light-dark(#c3ccb8,#465240);position:relative;cursor:pointer;transition:background .18s}
 .tog input::after{content:"";position:absolute;inset:3px auto auto 3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}

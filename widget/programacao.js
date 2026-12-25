@@ -129,7 +129,8 @@ async function build() {
     const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent();
     const L = r.addStack(); L.size = new Size(r0, r0); L.centerAlignContent();
     const live = x.day === today && x.start <= nowMin;
-    icon(L, x.icon, new Color(x.color || "#557234"), live, r0);
+    // branco some no fundo claro do widget
+    icon(L, x.icon, /^#fff/i.test(x.color) ? C.mut : new Color(x.color || "#557234"), live, r0);
     r.addSpacer(small ? 8 : 10);
     const col = r.addStack(); col.layoutVertically();
     col.size = new Size(small ? 96 : 268, 0);

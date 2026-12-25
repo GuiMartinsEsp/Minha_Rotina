@@ -28,12 +28,14 @@ h2{font-size:15px;font-weight:800;color:var(--mut);margin:24px 0 8px}
 
 /* peças usadas em mais de uma tela */
 .card{display:block;background:var(--card);border-radius:var(--r-l);padding:16px;margin-top:12px}
-.pill{background:var(--c);color:#fff;display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px}
+/* branco precisa de traço escuro e contorno para aparecer */
+[style*="--c:#ffffff"],[style*="--c: #ffffff"]{--c-ink:#1b2414;--c-edge:#8b9980}
+.pill{background:var(--c);color:var(--c-ink,#fff);box-shadow:inset 0 0 0 1.5px var(--c-edge,transparent);display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px}
 .pill svg.i{width:20px;height:20px}
 .chk{width:48px;height:48px;display:grid;place-items:center;flex:none}
-.chk i{width:28px;height:28px;border-radius:50%;border:2.5px solid light-dark(var(--c,var(--g)),color-mix(in srgb,var(--c,var(--g)) 70%,#fff));display:grid;place-items:center;transition:background .15s,transform .15s}
+.chk i{width:28px;height:28px;border-radius:50%;border:2.5px solid light-dark(var(--c-edge,var(--c,var(--g))),color-mix(in srgb,var(--c,var(--g)) 70%,#fff));display:grid;place-items:center;transition:background .15s,transform .15s}
 .chk:active i{transform:scale(.88)}
-.chk svg.i{width:16px;height:16px;stroke:#fff;stroke-width:3.5;opacity:0}
+.chk svg.i{width:16px;height:16px;stroke:var(--c-ink,#fff);stroke-width:3.5;opacity:0}
 .done>.chk i{background:var(--c,var(--g))}
 .done>.chk svg.i{opacity:1}
 .done .t,.done .tt,.done .nm,.sr.done b{text-decoration:line-through;color:var(--mut)}
