@@ -13,6 +13,8 @@ export const createTask = fields => ({
 export const suggestedStart = (now = nowMinutes()) => Math.min(1380, Math.ceil(now / 15) * 15 + 15);
 
 export const endOf = task => task.start + task.dur;
+/** "Nosso dia" aparece como coração na faixa da semana. */
+export const isOurDay = task => /nosso dia/i.test(task.title);
 export const overdueTasks = (tasks, ref = today()) => tasks.filter(t => t.day && t.day < ref && !t.done);
 export const inboxTasks = tasks => tasks.filter(t => !t.day)
   .sort((a, b) => a.done - b.done || (b.createdAt || 0) - (a.createdAt || 0));

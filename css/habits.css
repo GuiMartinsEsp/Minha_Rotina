@@ -30,8 +30,8 @@
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:6px 4px 0 0}
 .wk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:700;color:var(--mut);border-radius:12px;min-height:50px}
 .wk i{width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal}
-.wk svg.i{width:13px;height:13px;stroke:#fff;stroke-width:3.5;opacity:0}
-.wk .on i{background:var(--c,var(--ok))}.wk .on svg.i{opacity:1}
+.wk svg.i{width:13px;height:13px;stroke:var(--c-ink,#fff);stroke-width:3.5;opacity:0}
+.wk .on i{background:var(--c,var(--ok));box-shadow:inset 0 0 0 1.5px var(--c-edge,transparent)}.wk .on svg.i{opacity:1}
 .wk .slip i{background:var(--alert-fill);color:#fff;font-weight:800}
 .wk .tod{color:var(--ink);font-weight:900}
 .wk .off:not(.on) i{background:none;border:2px dashed var(--line)}
@@ -40,7 +40,7 @@
 
 .hist{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-auto-columns:minmax(0,1fr);gap:3px}
 .hist i{aspect-ratio:1;border-radius:4px;background:var(--soft)}
-.hist .made{background:var(--c)}.hist .clean{background:var(--ok)}.hist .slip{background:var(--alert-fill)}
+.hist .made{background:var(--c);box-shadow:inset 0 0 0 1px var(--c-edge,transparent)}.hist .clean{background:var(--ok)}.hist .slip{background:var(--alert-fill)}
 .hist .before{background:none;box-shadow:inset 0 0 0 1px var(--line)}.hist .future{background:none}
 
 /* parar de fumar */

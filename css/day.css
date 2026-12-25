@@ -26,6 +26,7 @@
 .row:first-child .rail::before{top:50%}.row:last-child .rail::before{bottom:50%}
 .row .pill{position:relative;width:46px;border-radius:23px;margin:5px 0;overflow:hidden}
 .pill .pg{position:absolute;inset:0 0 auto;background:rgb(0 0 0/.25)}
+[style*="--c:#000000"] .pg{background:rgb(255 255 255/.3)}
 .pill svg{position:relative}
 .body{padding:8px 4px 8px 10px;text-align:start;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .body .tt{font-weight:800;font-size:17px;line-height:1.25}

@@ -65,6 +65,8 @@ const C = {
   line: Color.dynamic(new Color("#e3e8dc"), new Color("#2d3a25")),
   soft: Color.dynamic(new Color("#eef2e8"), new Color("#222b1d")),
 };
+// cores da paleta que somem no fundo do widget: branco no claro, preto no escuro, rosa bebê no claro
+const TINT = { "#ffffff": C.mut, "#000000": Color.dynamic(new Color("#000000"), new Color("#9aa88f")), "#f7b6c9": new Color("#e58fa8") };
 const SYM = { check: "checkmark", nosmoke: "nosign", noalc: "wineglass", zen: "leaf", bell: "bell.fill", study: "graduationcap.fill", book: "book.fill", laptop: "laptopcomputer", people: "person.2.fill", chat: "bubble.left.fill", phone: "phone.fill", cart: "cart.fill", home: "house.fill", leaf: "leaf.fill", car: "car.fill", weight: "dumbbell.fill", run: "figure.run", walk: "figure.walk", coffee: "cup.and.saucer.fill", cake: "birthday.cake.fill", gift: "gift.fill", heart: "heart.fill", money: "dollarsign", music: "music.note", box: "shippingbox.fill", star: "star.fill", sun: "sun.max.fill", moon: "moon.fill" };
 const R = 30, LEFT = 30;
 
@@ -129,8 +131,7 @@ async function build() {
     const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent();
     const L = r.addStack(); L.size = new Size(r0, r0); L.centerAlignContent();
     const live = x.day === today && x.start <= nowMin;
-    // branco some no fundo claro do widget
-    icon(L, x.icon, /^#fff/i.test(x.color) ? C.mut : new Color(x.color || "#557234"), live, r0);
+    icon(L, x.icon, TINT[x.color] || new Color(x.color || "#557234"), live, r0);
     r.addSpacer(small ? 8 : 10);
     const col = r.addStack(); col.layoutVertically();
     col.size = new Size(small ? 96 : 268, 0);

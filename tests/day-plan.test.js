@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planDay, overdueTasks, suggestedStart } from '../js/domain/day-plan.js';
+import { planDay, isOurDay, overdueTasks, suggestedStart } from '../js/domain/day-plan.js';
 
 const DAY = '2026-12-22';
 const anchors = { wake: 420, sleep: 1380 };
@@ -50,4 +50,7 @@ test('atrasadas são só as abertas de dias anteriores', () => {
 test('sugestão de horário não passa das 23h', () => {
   assert.equal(suggestedStart(620), 645);
   assert.equal(suggestedStart(1430), 1380);
+});
+test('"Nosso dia" é reconhecido em qualquer parte do título', () => {
+  assert.deepEqual(['Todo como “Nosso dia” o dia todo', 'nosso dia', 'Dia de sol'].map(title => isOurDay({ title })), [true, true, false]);
 });

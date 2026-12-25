@@ -1,6 +1,6 @@
 import { addDays, formatDate, inlineDate, longDate, relativeDetail, relativeName, today, weekOf, WEEKDAYS, parseYmd } from '../domain/dates.js';
 import { birthdaysOn, birthdayTitle } from '../domain/calendar.js';
-import { inboxTasks } from '../domain/day-plan.js';
+import { inboxTasks, isOurDay } from '../domain/day-plan.js';
 import { cookingDay } from '../domain/meals.js';
 import { currentDay, currentWeek, goToMealDay, settings } from './food-state.js';
 import { plural } from '../domain/text.js';
@@ -36,7 +36,7 @@ const dayButton = day => {
   const pending = isRoutine ? data.tasks.filter(t => t.day === day && !t.done) : [];
   const birthdays = isRoutine ? birthdaysOn(data.bdays, day) : [];
   // aniversário por último, para ficar por cima quando as bolinhas se sobrepõem
-  const dots = pending.map(t => `<i style="--c:${esc(t.color)}"></i>`).join('') + '<i class="bd"></i>'.repeat(birthdays.length);
+  const dots = pending.map(t => `<i${isOurDay(t) ? ' class="heart"' : ''} style="--c:${esc(t.color)}"></i>`).join('') + '<i class="bd"></i>'.repeat(birthdays.length);
   const selected = day === strip().day;
   const label = longDate(day) + (pending.length ? ', com pendências' : '') + birthdays.map(b => `, ${birthdayTitle(b)}`).join('');
   return `<button type="button" class="d${selected ? ' sel' : ''}${day === today() ? ' tod' : ''}" data-day="${day}" aria-label="${esc(label)}"${selected ? ' aria-current="date"' : ''}>
