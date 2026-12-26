@@ -108,12 +108,12 @@ export const ingredientLine = item => {
   return item.part ? `${item.part}: ${text}` : text;
 };
 
-/** Procura no nome e nos ingredientes: "abobora" acha tudo o que leva abóbora. Quem tem as palavras no nome vem antes. */
+/** Procura no nome, nos ingredientes e nas observações: "abobora" acha tudo o que leva abóbora. Quem tem as palavras no nome vem antes. */
 export const searchRecipes = (recipes, query, type = '') => {
   const words = fold(query).split(/\s+/).filter(Boolean);
   const inName = x => Number(words.every(w => fold(x.name).includes(w)));
   return recipes.filter(x => {
-    const text = fold(`${x.name} ${(x.items || []).map(i => i.name).join(' ')}`);
+    const text = fold(`${x.name} ${(x.items || []).map(i => i.name).join(' ')} ${x.notes || ''}`);
     return (!type || typeOf(x) === type) && words.every(w => text.includes(w));
   }).sort((a, b) => inName(b) - inName(a) || byName(a, b));
 };

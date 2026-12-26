@@ -54,9 +54,10 @@ test('montar outra semana troca os pratos, e receita sem preparo fica de fora', 
   assert.equal(new Set([...dinners(0), ...dinners(1)]).size, 6);
   assert.ok(![0, 1, 2, 3].some(t => suggestWeek(WEEK, foods, settings, recipes, t).meals.some(m => m.parts.includes('link'))));
 });
-test('busca no nome e nos ingredientes, sem depender de acento', () => {
-  const recipes = [recipe('a', { name: 'Sopa', items: [{ name: 'Abóbora' }] }), recipe('b', { name: 'Bolo', type: 'doce' })];
+test('busca no nome, nos ingredientes e nas observações, sem depender de acento', () => {
+  const recipes = [recipe('a', { name: 'Sopa', items: [{ name: 'Abóbora' }] }), recipe('b', { name: 'Bolo', type: 'doce', notes: 'Fica melhor no café da manhã.' })];
   assert.deepEqual(searchRecipes(recipes, 'abobora').map(x => x.id), ['a']);
+  assert.deepEqual(searchRecipes(recipes, 'manha').map(x => x.id), ['b']);
   assert.deepEqual(searchRecipes(recipes, '', 'doce').map(x => x.id), ['b']);
 });
 test('compras: abre a receita, ajusta as porções e soma com o resto do cardápio', () => {
