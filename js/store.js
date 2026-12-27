@@ -3,12 +3,12 @@
 const KEYS = {
   tasks: 'rotina.tasks', habits: 'rotina.habits', shop: 'rotina.shop', bdays: 'rotina.bdays',
   anchors: 'rotina.anchors', fumo: 'rotina.fumo',
-  recipes: 'rotina.recipes', foods: 'rotina.foods', foodcfg: 'rotina.foodcfg', mealplans: 'rotina.mealplans', freezer: 'rotina.freezer',
+  recipes: 'rotina.recipes', foods: 'rotina.foods', foodcfg: 'rotina.foodcfg', mealplans: 'rotina.mealplans', freezer: 'rotina.freezer', pantry: 'rotina.pantry',
 };
 const DEFAULTS = {
   tasks: [], habits: [], shop: [], bdays: [],
   anchors: { wake: 420, sleep: 1380 }, fumo: { cpd: '', price: '', plan: {}, why: '' },
-  recipes: [], foods: [], mealplans: [], freezer: [], foodcfg: { people: 1, cook: 'dom', meals: ['cafe', 'almoco', 'lanche', 'jantar'] },
+  recipes: [], foods: [], mealplans: [], freezer: [], pantry: [], foodcfg: { people: 1, cook: 'dom', meals: ['cafe', 'almoco', 'lanche', 'jantar'] },
 };
 const SAVED_AT = 'rotina.savedAt';
 

@@ -3,7 +3,7 @@
 import { addDays, mondayOf, parseYmd } from './dates.js';
 import { guessCategory } from './groceries.js';
 import { isComplete, pluralUnit, shoppingNames, typeForMeal, typeOf } from './recipes.js';
-import { fold } from './text.js';
+import { fold, singular } from './text.js';
 
 export const GROUPS = [
   ['prot', 'Carnes e proteínas'], ['carb', 'Arroz, massas e raízes'], ['leg', 'Feijões e grãos'], ['verd', 'Legumes para cozinhar'],
@@ -256,7 +256,6 @@ const needsOf = (foods, people) => {
       .map(item => ({ name: item, qty: (qty || 0) * times, unit, cat: guessCategory(item) })));
   });
 };
-const singular = name => fold(name).split(/\s+/).map(w => w.replace(/[oa]es$/, 'ao').replace(/s$/, '')).join(' ');
 
 export const shoppingFor = (plan, index, settings) => {
   const needs = new Map();

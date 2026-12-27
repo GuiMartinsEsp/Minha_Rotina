@@ -1,4 +1,4 @@
-// Aba Nutri: cardápio do dia, preparo da semana e ajustes. As receitas ficam em recipes-view.js.
+// Aba Nutri: cardápio do dia, preparo da semana e ajustes. As receitas ficam em recipes-view.js e o que tem em casa, em pantry-view.js.
 import { addDays, formatDate, inlineDate, mondayOf, today } from '../domain/dates.js';
 import {
   batchParts, COOK_DAYS, cookingBatch, cookingDay, cookingSteps, FREEZER_DAYS, GROUPS, joinNames, mealName, MEALS, mealTitle, parseFoods,
@@ -12,6 +12,7 @@ import { missingItems, openFood, openMeal, openMealShopping } from './food-sheet
 import { currentDay, currentPlan, currentWeek, foodIndex, foods, goToMealDay, isPlanSaved, moveWeek, savePlan, settings } from './food-state.js';
 import { onSwipe } from './gestures.js';
 import { icon } from './icons.js';
+import { addPantry, clearPantry, dropPantry, pantryScreen } from './pantry-view.js';
 import { chips } from './pickers.js';
 import { editRecipe, openRecipe } from './recipes-view.js';
 import { toast } from './toast.js';
@@ -128,7 +129,7 @@ const settingsScreen = () => {
   ${GROUPS.map(([key, name]) => `<h2>${name}</h2><div class="opts foods">${chips('food', all.filter(x => x.group === key).map(x => [x.id, x.name]), id => all.some(x => x.id === id && x.on))}</div>`).join('')}`;
 };
 
-const SCREENS = { cardapio: dayScreen, preparo: prepScreen, ajustes: settingsScreen };
+const SCREENS = { cardapio: dayScreen, casa: pantryScreen, preparo: prepScreen, ajustes: settingsScreen };
 export const renderFood = () => {
   if (view.tab !== 'nutri') return;
   document.querySelectorAll('#fdSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.foodTab === view.foodTab));
@@ -201,6 +202,7 @@ const setMeal = text => {
 const CAPTURES = {
   cardapio: { placeholder: 'Ex.: jantar omelete', label: 'Trocar uma refeição do dia', capture: setMeal },
   receitas: { placeholder: 'Nome da receita nova', label: 'Escrever uma receita nova', capture: name => editRecipe(null, name), create: () => editRecipe(null), createLabel: 'Nova receita' },
+  casa: { placeholder: 'Ex.: frango, batata, creme de leite', label: 'Adicionar o que tem em casa', capture: addPantry },
   preparo: { placeholder: 'No freezer: ex. 4 feijão', label: 'Anotar no freezer', capture: addFrozen },
   ajustes: { placeholder: 'Ex.: frango, cuscuz, jiló', label: 'Adicionar ingredientes', capture: addFoods },
 };
@@ -222,6 +224,8 @@ export const setUpFoodView = () => {
     food: tapFood,
     editFoods: () => { editing = !editing; renderFood(); },
     clearFoods,
+    dropPantry,
+    clearPantry,
     people: n => saveSettings({ people: Math.min(MAX_PEOPLE, Math.max(1, settings().people + Number(n))) }),
     cook: cook => saveSettings({ cook }),
     meal: toggleMeal,

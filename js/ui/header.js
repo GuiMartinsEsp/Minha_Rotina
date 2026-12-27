@@ -20,6 +20,7 @@ const headings = {
   nutri: () => ['Nutri', {
     cardapio: () => `${relativeName(currentDay())}, ${relativeDetail(currentDay()).replace(/^\S+, /, '')}`,
     receitas: () => plural(data.recipes.length, 'receita guardada', 'receitas guardadas'),
+    casa: () => 'Receitas com o que você tem',
     preparo: () => `Cozinhar ${inlineDate(cookingDay(currentWeek(), settings()))}`,
     ajustes: () => 'Ingredientes e ajustes',
   }[view.foodTab]()],

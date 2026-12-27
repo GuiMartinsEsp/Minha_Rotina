@@ -1,4 +1,4 @@
-.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .hint{margin:12px 2px}
 .wide{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--g);color:#fff;font-weight:800;font-size:16.5px;padding:8px 14px;margin-top:12px}
 .wide.quiet{background:var(--card);color:var(--g-text);font-size:15px}
@@ -26,7 +26,7 @@
 #rcFind input{margin-top:12px;background:var(--card);border-color:transparent;border-radius:16px;min-height:52px}
 #rcTypes{margin:4px -16px 0;padding:8px 16px}
 #rcTypes button:not([aria-pressed=true]){background:var(--card)}
-#rcList h2{display:flex;justify-content:space-between;margin-top:18px}
+#rcList h2,h2.count{display:flex;justify-content:space-between;margin-top:18px}
 .recs{display:grid;gap:6px}
 .rec{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border-radius:var(--r-m);padding:9px 14px 9px 9px;min-height:62px;font-weight:800;line-height:1.25;content-visibility:auto;contain-intrinsic-size:auto 62px}
 .rec small{display:block;font-weight:600;color:var(--mut);margin-top:2px}
@@ -79,6 +79,8 @@
 
 /* ajustes e janelas */
 .foods button{background:var(--card);min-height:var(--tap)}
+.pantry button{display:flex;align-items:center;gap:8px}
+.pantry svg.i{width:14px;height:14px;color:var(--mut);stroke-width:2.5}
 .fset{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:700}
 .fset .opts button{min-height:var(--tap)}
 .fcount{display:flex;align-items:center;gap:14px}

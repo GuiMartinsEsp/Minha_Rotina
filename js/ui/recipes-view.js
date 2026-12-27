@@ -22,7 +22,7 @@ const describe = x => {
   if (!items.length && !steps.length) return 'Só o link do post';
   return [x.minutes && `${x.minutes} min`, x.serves && `rende ${x.serves}`, plural(items.length, 'ingrediente', 'ingredientes')].filter(Boolean).join(', ');
 };
-const row = x => `<button type="button" class="rec" data-open-recipe="${esc(x.id)}">${typePill(typeOf(x))}<span>${esc(x.name)}<small>${describe(x)}</small></span></button>`;
+export const recipeRow = (x, detail = describe(x)) => `<button type="button" class="rec" data-open-recipe="${esc(x.id)}">${typePill(typeOf(x))}<span>${esc(x.name)}<small>${detail}</small></span></button>`;
 const emptyBook = `<div class="blank">${icon('book')}<b>Nenhuma receita ainda</b><p>Mande o print ou a legenda do Instagram na conversa com o Claude, ou toque no + aqui embaixo para escrever uma.</p></div>`;
 let type = '';
 
@@ -35,7 +35,7 @@ export const renderRecipes = () => {
   const found = searchRecipes(data.recipes, $('rcQ').value, type);
   $('rcList').innerHTML = !data.recipes.length ? emptyBook
     : TYPES.map(([key, name]) => [name, found.filter(x => typeOf(x) === key)]).filter(([, list]) => list.length)
-      .map(([name, list]) => `<h2>${name}<span>${list.length}</span></h2><div class="recs">${list.map(row).join('')}</div>`).join('')
+      .map(([name, list]) => `<h2>${name}<span>${list.length}</span></h2><div class="recs">${list.map(x => recipeRow(x)).join('')}</div>`).join('')
       || '<p class="empty hint">Nada com essas palavras. A busca olha o nome e os ingredientes.</p>';
 };
 
