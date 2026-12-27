@@ -29,6 +29,9 @@
 #rcList h2,h2.count{display:flex;justify-content:space-between;margin-top:18px}
 .recs{display:grid;gap:6px}
 .rec{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border-radius:var(--r-m);padding:9px 14px 9px 9px;min-height:62px;font-weight:800;line-height:1.25;content-visibility:auto;contain-intrinsic-size:auto 62px}
+.recbuy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.recbuy .see{height:auto}
+.recbuy .see:disabled{color:var(--mut);cursor:default}
 .rec small{display:block;font-weight:600;color:var(--mut);margin-top:2px}
 .sh h4,#msList h4{font-size:17px;font-weight:800;margin:0}
 #msList h4{font-size:14px;color:var(--mut);margin:14px 0 0}

@@ -1,8 +1,10 @@
 // "Em casa", na aba Nutri: os ingredientes que a pessoa tem e as receitas que saem deles.
-import { parsePantry, recipesFromPantry } from '../domain/pantry.js';
+import { shoppingFor } from '../domain/meals.js';
+import { missingToBuy, parsePantry, recipesFromPantry } from '../domain/pantry.js';
 import { byName, plural } from '../domain/text.js';
 import { data, find, put, putAll, remove, removeAll } from '../store.js';
 import { esc } from './dom.js';
+import { foodIndex } from './food-state.js';
 import { icon } from './icons.js';
 import { recipeRow } from './recipes-view.js';
 import { toast } from './toast.js';
@@ -10,14 +12,19 @@ import { toast } from './toast.js';
 const MAX_PARTIAL = 15;
 const MAX_NAMES = 4;
 const missingText = names => `Falta: ${names.slice(0, MAX_NAMES).join(', ').toLowerCase()}${names.length > MAX_NAMES ? ` e mais ${names.length - MAX_NAMES}` : ''}`;
-const section = (title, list, detail) => (list.length
-  ? `<h2 class="count">${title}<span>${list.length}</span></h2><div class="recs">${list.map(x => recipeRow(x.recipe, detail(x))).join('')}</div>` : '');
+const withCart = ({ recipe, missing }) => {
+  const listed = !missingToBuy(missing, [], data.shop).length;
+  return `<div class="recbuy">${recipeRow(recipe, esc(missingText(missing)))}<button type="button" class="see" data-buy-missing="${esc(recipe.id)}"${listed ? ' disabled' : ''}
+    aria-label="${listed ? 'Já está em Compras' : 'Pôr em Compras o que falta'}: ${esc(recipe.name)}">${icon(listed ? 'check' : 'cart')}</button></div>`;
+};
+const section = (title, list, draw) => (list.length
+  ? `<h2 class="count">${title}<span>${list.length}</span></h2><div class="recs">${list.map(draw).join('')}</div>` : '');
 
 const suggestions = () => {
   const { ready, almost, partial } = recipesFromPantry(data.recipes, data.pantry);
-  return section('Dá para fazer agora', ready, () => 'Você tem tudo')
-    + section('Falta pouco', almost, x => esc(missingText(x.missing)))
-    + section('Aproveita o que você tem', partial.slice(0, MAX_PARTIAL), x => esc(missingText(x.missing)))
+  return section('Dá para fazer agora', ready, x => recipeRow(x.recipe, 'Você tem tudo'))
+    + section('Falta pouco', almost, withCart)
+    + section('Aproveita o que você tem', partial.slice(0, MAX_PARTIAL), withCart)
     || '<p class="empty hint">Nenhuma receita guardada usa esses ingredientes.</p>';
 };
 export const pantryScreen = () => {
@@ -45,4 +52,13 @@ export const clearPantry = () => {
   const items = data.pantry;
   removeAll('pantry', items.map(x => x.id));
   toast('Lista limpa', () => putAll('pantry', items));
+};
+/** Manda para Compras o que falta para uma receita inteira. */
+export const buyMissing = id => {
+  const { almost, partial } = recipesFromPantry(data.recipes, data.pantry);
+  const { recipe, missing } = [...almost, ...partial].find(x => x.recipe.id === id);
+  const needed = shoppingFor({ meals: [{ meal: 'almoco', parts: [id] }] }, foodIndex(), { people: recipe.serves || 1, meals: ['almoco'] });
+  const items = missingToBuy(missing, needed, data.shop);
+  putAll('shop', items);
+  toast(items.length === 1 ? `${items[0].name} em Compras` : `${items.length} itens em Compras`, () => removeAll('shop', items.map(x => x.id)));
 };

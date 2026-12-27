@@ -61,6 +61,16 @@ const needsOf = recipe => {
   return [...needs.values()];
 };
 
+/** O que falta e ainda não está em Compras. `needed` traz as quantidades da receita; o que já está na lista não muda. */
+export const missingToBuy = (missing, needed, shop) => {
+  const key = name => keyOf(name).join(' ');
+  const listed = new Set(shop.filter(x => !x.done).map(x => key(x.name)));
+  return missing.filter(name => !listed.has(key(name))).map(name => {
+    const { qty = '', cat = guessCategory(name) } = needed.find(x => key(x.name) === key(name)) || {};
+    return { id: crypto.randomUUID(), done: false, createdAt: Date.now(), name, qty, cat };
+  });
+};
+
 const ALMOST = 2;
 /** Três listas: o que dá para fazer, o que falta até 2 ingredientes e o que aproveita parte do que tem. */
 export const recipesFromPantry = (recipes, pantry) => {

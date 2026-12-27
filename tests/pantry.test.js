@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePantry, recipesFromPantry } from '../js/domain/pantry.js';
+import { missingToBuy, parsePantry, recipesFromPantry } from '../js/domain/pantry.js';
 import { parseIngredient } from '../js/domain/recipes.js';
 
 const recipe = (name, lines, type = 'prato') => ({ id: name, name, type, items: lines.map(parseIngredient) });
@@ -38,4 +38,10 @@ test('a lista não repete o que já está nela', () => {
   const pantry = parsePantry('2 kg de batata, ovos e leite', []);
   assert.deepEqual(pantry.map(x => x.name), ['Batata', 'Ovos', 'Leite']);
   assert.deepEqual(parsePantry('batatas, ovo, cenoura', pantry).map(x => x.name), ['Cenoura']);
+});
+test('o que falta vai para Compras com a quantidade, sem repetir nem mudar o que já está lá', () => {
+  const shop = [{ name: 'Ovo', qty: '30', done: false }, { name: 'Alho', qty: '', done: true }];
+  const items = missingToBuy(['Ovos', 'Alho', 'Muçarela'], [{ name: 'Muçarela', qty: '200 g', cat: 'lat' }], shop);
+  assert.deepEqual(items.map(x => [x.name, x.qty, x.cat, x.done]), [['Alho', '', 'horti', false], ['Muçarela', '200 g', 'lat', false]]);
+  assert.equal(shop[0].qty, '30');
 });

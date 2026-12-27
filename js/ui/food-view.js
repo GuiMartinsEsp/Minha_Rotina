@@ -12,7 +12,7 @@ import { missingItems, openFood, openMeal, openMealShopping } from './food-sheet
 import { currentDay, currentPlan, currentWeek, foodIndex, foods, goToMealDay, isPlanSaved, moveWeek, savePlan, settings } from './food-state.js';
 import { onSwipe } from './gestures.js';
 import { icon } from './icons.js';
-import { addPantry, clearPantry, dropPantry, pantryScreen } from './pantry-view.js';
+import { addPantry, buyMissing, clearPantry, dropPantry, pantryScreen } from './pantry-view.js';
 import { chips } from './pickers.js';
 import { editRecipe, openRecipe } from './recipes-view.js';
 import { toast } from './toast.js';
@@ -225,6 +225,7 @@ export const setUpFoodView = () => {
     editFoods: () => { editing = !editing; renderFood(); },
     clearFoods,
     dropPantry,
+    buyMissing,
     clearPantry,
     people: n => saveSettings({ people: Math.min(MAX_PEOPLE, Math.max(1, settings().people + Number(n))) }),
     cook: cook => saveSettings({ cook }),
